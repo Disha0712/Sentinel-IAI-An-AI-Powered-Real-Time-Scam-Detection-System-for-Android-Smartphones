@@ -1,0 +1,104 @@
+﻿
+> Configure project :app
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/build.gradle.kts:39:5: 'fun BaseAppModuleExtension.kotlinOptions(configure: Action<KotlinJvmOptions>): Unit' is deprecated. The kotlinOptions types are deprecated, please migrate to the compilerOptions types. More details are here: https://kotl.in/u1r8ln.
+
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:processDebugGoogleServices UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :app:kspDebugKotlin
+> Task :app:compileDebugKotlin
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/core/AccessMonitoringKernel.kt:107:58 'static field MOVE_TO_FOREGROUND: Int' is deprecated. Deprecated in Java.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/intelligence/VisionScreenIntelligenceEngine.kt:90:27 'fun recycle(): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/navigation/Screen.kt:44:59 'val Icons.Filled.Chat: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Chat.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/navigation/Screen.kt:44:80 'val Icons.Outlined.Chat: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.Chat.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/service/ScamAccessibilityService.kt:258:45 'static field VIBRATOR_SERVICE: String' is deprecated. Deprecated in Java.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/service/SentinelAccessibilityService.kt:304:32 'fun recycle(): Unit' is deprecated. Deprecated in Java.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/AppMonitorScreen.kt:80:39 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/AppMonitorScreen.kt:260:37 'val Icons.Filled.Chat: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Chat.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/AppScannerScreen.kt:68:39 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/ChatScreen.kt:167:39 'val Icons.Filled.Send: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Send.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/DashboardScreen.kt:523:35 'val Icons.Filled.Chat: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Chat.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/FraudReportScreen.kt:89:39 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/FraudReportScreen.kt:112:56 'fun Modifier.menuAnchor(): Modifier' is deprecated. Use overload that takes MenuAnchorType and enabled parameters.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/FraudReportScreen.kt:148:56 'fun Modifier.menuAnchor(): Modifier' is deprecated. Use overload that takes MenuAnchorType and enabled parameters.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/OnboardingScreen.kt:58:33 'val Icons.Filled.Chat: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Chat.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/OnboardingScreen.kt:153:39 'val Icons.Filled.ArrowForward: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowForward.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/OverlayPreviewScreen.kt:81:39 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/OverlayPreviewScreen.kt:190:39 'val Icons.Filled.Chat: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Chat.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/OverlayPreviewScreen.kt:363:29 'val Icons.Filled.ExitToApp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ExitToApp.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/RiskTrendsScreen.kt:104:96 'val Icons.Filled.TrendingUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.TrendingUp.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/RiskTrendsScreen.kt:105:96 'val Icons.Filled.TrendingDown: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.TrendingDown.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/RiskTrendsScreen.kt:106:92 'val Icons.Filled.TrendingFlat: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.TrendingFlat.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/SettingsScreen.kt:190:47 'val Icons.Filled.Logout: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Logout.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/SettingsScreen.kt:324:39 'val Icons.Filled.Logout: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Logout.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/TrustedContactsScreen.kt:48:39 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/app/src/main/java/com/example/minorproject/ui/screens/qr/CameraQrScanner.kt:100:38 'fun setTargetResolution(p0: Size): ImageAnalysis.Builder' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:mergeDebugJavaResource
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+
+> Task :app:installDebug
+[adb]: * daemon not running; starting now at tcp:5037
+[adb]: * daemon started successfully
+
+> Task :app:installDebug FAILED
+
+System.Management.Automation.RemoteException
+[Incubating] Problems report is available at: file:///C:/Users/prajw/AndroidStudioProjects/Minorproject/build/reports/problems/problems-report.html
+FAILURE: Build failed with an exception.
+System.Management.Automation.RemoteException
+* What went wrong:
+Execution failed for task ':app:installDebug'.
+> com.android.builder.testing.api.DeviceException: No connected devices!
+System.Management.Automation.RemoteException
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.1.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+System.Management.Automation.RemoteException
+BUILD FAILED in 1m 32s
+40 actionable tasks: 9 executed, 31 up-to-date

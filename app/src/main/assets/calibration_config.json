@@ -1,0 +1,15 @@
+{
+  "distilbert": {
+    "A": 1.0,
+    "B": 0.0
+  },
+  "cnn": {
+    "A": 1.0,
+    "B": 0.0
+  },
+  "url": {
+    "A": 1.0,
+    "B": 0.0
+  },
+  "_note": "Identity calibration (A=1, B=0 = no-op). Replace with values from calibrate.py after training."
+}

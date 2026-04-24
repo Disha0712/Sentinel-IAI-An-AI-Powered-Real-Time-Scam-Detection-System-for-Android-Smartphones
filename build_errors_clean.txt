@@ -1,0 +1,2 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+   > Compilation error. See log for more details

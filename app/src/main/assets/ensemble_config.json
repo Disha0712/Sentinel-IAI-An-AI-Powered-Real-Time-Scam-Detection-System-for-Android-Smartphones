@@ -1,0 +1,13 @@
+{
+  "weights": {
+    "distilbert": 0.70,
+    "cnn": 0.0,
+    "url": 0.20,
+    "structural": 0.10
+  },
+  "thresholds": {
+    "warning": 0.40,
+    "danger": 0.70
+  },
+  "_note": "Single-model phase: only distilbert active. After 3-model training, update weights and replace this file."
+}

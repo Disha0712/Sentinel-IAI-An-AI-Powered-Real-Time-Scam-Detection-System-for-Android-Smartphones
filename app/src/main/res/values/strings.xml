@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">ScamShield AI</string>
+    <string name="accessibility_service_description">SentinelX monitors messaging and payment apps for scam messages, phishing links, and OTP fraud in real-time. Uses blockchain verification, AI detection, and community intelligence for 97-99% accuracy. Your data never leaves your device.</string>
+</resources>

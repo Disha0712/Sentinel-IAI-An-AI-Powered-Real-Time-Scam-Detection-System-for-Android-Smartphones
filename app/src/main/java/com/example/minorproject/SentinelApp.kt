@@ -1,0 +1,13 @@
+package com.example.minorproject
+
+import android.app.Application
+import com.example.minorproject.engine.UnifiedThreatEngine
+
+class SentinelApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        // UnifiedThreatEngine.init() is idempotent and initialises TFLiteInferenceEngine internally.
+        // Calling it here ensures the engine is warm before any Service or Activity starts.
+        UnifiedThreatEngine.init(this)
+    }
+}

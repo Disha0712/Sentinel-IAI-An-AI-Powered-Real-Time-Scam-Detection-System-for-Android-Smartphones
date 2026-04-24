@@ -1,0 +1,37 @@
+<!-- ═══════════════════════════════════════════════════════════════════
+     AndroidManifest.xml — add these entries inside <manifest> / <application>
+     ═══════════════════════════════════════════════════════════════════ -->
+
+<!-- PERMISSIONS — add inside <manifest> -->
+<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+<uses-permission android:name="android.permission.VIBRATE"/>
+<uses-permission android:name="android.permission.BIND_ACCESSIBILITY_SERVICE"/>
+
+<!-- SERVICE — add inside <application> -->
+<service
+    android:name=".service.SentinelAccessibilityService"
+    android:exported="true"
+    android:label="SentinelX Scam Detector"
+    android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+    <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService"/>
+    </intent-filter>
+    <meta-data
+        android:name="android.accessibilityservice"
+        android:resource="@xml/sentinel_accessibility_service_config"/>
+</service>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     res/xml/sentinel_accessibility_service_config.xml  (new file)
+     ═══════════════════════════════════════════════════════════════════ -->
+<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/accessibility_service_description"
+    android:accessibilityEventTypes="typeWindowContentChanged|typeViewTextChanged|typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:notificationTimeout="100"
+    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows"
+    android:canRetrieveWindowContent="true"
+    android:packageNames="com.whatsapp,com.whatsapp.w4b,com.google.android.apps.messaging,com.android.mms,org.telegram.messenger,com.instagram.android,com.android.chrome,org.mozilla.firefox"/>
