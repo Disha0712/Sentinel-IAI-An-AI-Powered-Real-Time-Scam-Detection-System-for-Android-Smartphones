@@ -28,7 +28,7 @@ object TFLiteInferenceEngine {
         synchronized(lock) {
             if (interpreter != null) return
             val options = Interpreter.Options().apply {
-                numThreads = 4
+                numThreads = 2
                 useXNNPACK = true
             }
             interpreter = Interpreter(loadModelFile(context), options)

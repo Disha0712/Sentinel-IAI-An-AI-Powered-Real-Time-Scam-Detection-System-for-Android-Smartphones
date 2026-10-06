@@ -30,6 +30,7 @@ import com.example.minorproject.engine.ThreatInput
 import com.example.minorproject.engine.UnifiedThreatEngine
 import com.example.minorproject.ml.ThreatLevel
 import com.example.minorproject.overlay.SentinelOverlayManager
+import com.example.minorproject.cloud.CloudAnalysisClient
 import kotlinx.coroutines.*
 import java.security.MessageDigest
 
@@ -83,6 +84,7 @@ class SentinelAccessibilityService : AccessibilityService() {
 
     private lateinit var overlayManager: SentinelOverlayManager
     private lateinit var db: SentinelDatabase
+    private lateinit var cloudClient: CloudAnalysisClient
     private var wakeLock: PowerManager.WakeLock? = null
     private var eventCount = 0L  // Total events received (heartbeat tracker)
 
@@ -143,6 +145,7 @@ class SentinelAccessibilityService : AccessibilityService() {
 
         overlayManager = SentinelOverlayManager(applicationContext)
         db = SentinelDatabase.getInstance(applicationContext)
+        cloudClient = CloudAnalysisClient(applicationContext)
 
         // Start heartbeat watchdog — logs every 30s to prove service is alive
         startHeartbeat()
@@ -379,16 +382,48 @@ class SentinelAccessibilityService : AccessibilityService() {
                     val riskPct = unifiedResult.finalScorePct
                     val riskLvl = when (unifiedResult.level) {
                         ThreatLevel.DANGER  -> RiskLevel.DANGER
-                        ThreatLevel.WARNING -> RiskLevel.MEDIUM
-                        else                -> RiskLevel.SAFE
+                        ThreatLevel.WARNING -> if (riskPct >= 60) RiskLevel.HIGH else RiskLevel.MEDIUM
+                        else                -> RiskLevel.LOW
                     }
-                    val category = detectCategory(text)
-                    val title = when {
-                        category == AlertCategory.OTP_SCAM      -> "OTP Scam Detected"
-                        category == AlertCategory.PHISHING_LINK -> "Phishing Link Detected"
-                        category == AlertCategory.UPI_FRAUD     -> "UPI Fraud Attempt"
-                        riskLvl  == RiskLevel.DANGER            -> "High Scam Risk"
-                        else                                     -> "Suspicious Content"
+
+                    // ── PRIMARY: Categorize from on-device structural rules ──
+                    // The StructuralRuleEngine already identifies OTP_THEFT,
+                    // UPI_FRAUD, KYC_SCAM, etc. — use those FIRST.
+                    val localCategory = detectCategoryFromRules(unifiedResult.triggeredRules, text)
+
+                    // ── OPTIONAL: Try cloud for enhancement (non-blocking) ──
+                    var category = localCategory
+                    try {
+                        val cloudResult = cloudClient.analyzeText(
+                            messageHash = hash,
+                            onDeviceScore = unifiedResult.finalScore,
+                            text = text,
+                            sourceApp = pkg
+                        )
+                        if (cloudResult != null) {
+                            val cloudCat = detectCategoryFromCloud(cloudResult.category)
+                            // Only use cloud category if local was GENERAL
+                            // (i.e., local rules didn't identify a specific threat)
+                            if (category == AlertCategory.GENERAL && cloudCat != AlertCategory.GENERAL) {
+                                category = cloudCat
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Cloud categorization failed (using local): ${e.message}")
+                    }
+
+                    val title = when (category) {
+                        AlertCategory.OTP_SCAM           -> "OTP Scam Detected"
+                        AlertCategory.PHISHING_LINK      -> "Phishing Link Detected"
+                        AlertCategory.UPI_FRAUD          -> "UPI Fraud Attempt"
+                        AlertCategory.FAKE_BANK_ALERT    -> "Fake Bank Alert"
+                        AlertCategory.SOCIAL_ENGINEERING -> "Social Engineering Scam"
+                        AlertCategory.QR_SCAM            -> "QR Code Scam"
+                        AlertCategory.GENERAL            -> when {
+                            riskLvl == RiskLevel.DANGER -> "High Scam Risk"
+                            riskLvl == RiskLevel.HIGH   -> "Scam Alert"
+                            else                        -> "Suspicious Content"
+                        }
                     }
 
                     ThreatManager.addThreat(
@@ -459,28 +494,78 @@ class SentinelAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun detectCategory(text: String): AlertCategory {
-        val lower = text.lowercase()
-        return when {
-            lower.contains("otp") || lower.contains("one time password") ||
-            lower.contains("verification code") -> AlertCategory.OTP_SCAM
-
-            lower.contains("http://") || lower.contains("https://") ||
-            lower.contains("bit.ly") || lower.contains("tinyurl") ||
-            lower.contains("click here") || lower.contains("click the link") -> AlertCategory.PHISHING_LINK
-
-            lower.contains("upi") || lower.contains("paytm") ||
-            lower.contains("phonepe") || lower.contains("gpay") ||
-            lower.contains("transfer money") || lower.contains("pay now") -> AlertCategory.UPI_FRAUD
-
-            lower.contains("bank") || lower.contains("account blocked") ||
-            lower.contains("account suspended") || lower.contains("kyc") -> AlertCategory.FAKE_BANK_ALERT
-
-            lower.contains("won a prize") || lower.contains("lottery") ||
-            lower.contains("congratulations") || lower.contains("act now") -> AlertCategory.SOCIAL_ENGINEERING
-
+    private fun detectCategoryFromCloud(cloudCategory: String?): AlertCategory {
+        return when (cloudCategory?.uppercase()) {
+            "OTP_HARVEST", "OTP_SCAM" -> AlertCategory.OTP_SCAM
+            "PHISHING", "MALICIOUS_URL" -> AlertCategory.PHISHING_LINK
+            "UPI_FRAUD", "QR_PAYMENT_SCAM" -> AlertCategory.UPI_FRAUD
+            "INVESTMENT_FRAUD", "SOCIAL_ENGINEERING", "JOB_FRAUD", "IMPERSONATION", "CRYPTO_SCAM" -> AlertCategory.SOCIAL_ENGINEERING
+            "FAKE_BANK_ALERT" -> AlertCategory.FAKE_BANK_ALERT
             else -> AlertCategory.GENERAL
         }
+    }
+
+    /**
+     * PRIMARY local categorization — derives category from:
+     * 1) StructuralRuleEngine matched rule names (OTP_THEFT, UPI_FRAUD, etc.)
+     * 2) Text-based keyword fallback using ScamDetectionEngine patterns
+     *
+     * This runs entirely on-device with zero network dependency.
+     */
+    private fun detectCategoryFromRules(triggeredRules: List<String>, text: String): AlertCategory {
+        val rulesText = triggeredRules.joinToString(" ").uppercase()
+
+        // 1) Check structural rule names first (highest confidence)
+        if (rulesText.contains("OTP") || rulesText.contains("OTP_THEFT"))
+            return AlertCategory.OTP_SCAM
+        if (rulesText.contains("UPI_FRAUD") || rulesText.contains("UPI"))
+            return AlertCategory.UPI_FRAUD
+        if (rulesText.contains("PHISHING") || rulesText.contains("PHISHING_LINK"))
+            return AlertCategory.PHISHING_LINK
+        if (rulesText.contains("KYC_SCAM") || rulesText.contains("FAKE_BANK") || rulesText.contains("LOAN_SCAM"))
+            return AlertCategory.FAKE_BANK_ALERT
+        if (rulesText.contains("PRIZE_FRAUD") || rulesText.contains("FAKE_JOB"))
+            return AlertCategory.SOCIAL_ENGINEERING
+
+        // 2) Keyword fallback — check the actual text content
+        val lower = text.lowercase()
+
+        // OTP scam patterns
+        val hasOtp = lower.contains("otp") || lower.contains("verification code") ||
+                     lower.contains("passcode") || lower.contains("one time password")
+        val hasShareAction = listOf("share", "send", "provide", "give", "tell", "enter", "forward", "reply with")
+            .any { lower.contains(it) }
+        if (hasOtp && hasShareAction) return AlertCategory.OTP_SCAM
+        if (hasOtp) return AlertCategory.OTP_SCAM  // OTP mention in a flagged message is very likely a scam
+
+        // UPI/payment fraud
+        val hasUpi = listOf("upi", "bhim", "phonepe", "gpay", "google pay", "paytm", "collect request")
+            .any { lower.contains(it) }
+        val hasPaymentAction = listOf("pay", "send money", "transfer", "collect", "scan qr")
+            .any { lower.contains(it) }
+        if (hasUpi && hasPaymentAction) return AlertCategory.UPI_FRAUD
+
+        // Phishing link
+        val hasUrl = Regex("(https?://|www\\.|bit\\.ly|tinyurl)").containsMatchIn(lower)
+        val hasPhishingContext = listOf("verify", "update", "click", "login", "confirm", "account", "credential")
+            .any { lower.contains(it) }
+        if (hasUrl && hasPhishingContext) return AlertCategory.PHISHING_LINK
+
+        // Fake bank alert
+        val hasBankImpersonation = listOf("kyc", "aadhaar", "pan card", "bank account", "rbi", "reserve bank")
+            .any { lower.contains(it) }
+        val hasDeadline = listOf("expire", "suspend", "block", "deactivate", "close", "24 hour", "48 hour")
+            .any { lower.contains(it) }
+        if (hasBankImpersonation && hasDeadline) return AlertCategory.FAKE_BANK_ALERT
+
+        // Social engineering (prize/lottery/job scams)
+        val hasPrize = listOf("congratulations", "winner", "lottery", "prize", "lucky draw", "reward", "claim")
+            .any { lower.contains(it) }
+        val hasJob = listOf("work from home", "earn daily", "part time", "no investment", "guaranteed income")
+            .any { lower.contains(it) }
+        if (hasPrize || hasJob) return AlertCategory.SOCIAL_ENGINEERING
+
+        return AlertCategory.GENERAL
     }
 
     // ─── Hashing & cache ────────────────────────────────────────────────────

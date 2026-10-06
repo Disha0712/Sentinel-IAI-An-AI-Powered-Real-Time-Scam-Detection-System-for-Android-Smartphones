@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.minorproject.ai.ScamDetectionEngine
 import com.example.minorproject.data.ThreatManager
 import com.example.minorproject.data.model.AlertCategory
 import com.example.minorproject.data.model.ChatMessage
@@ -13,8 +14,10 @@ import kotlinx.coroutines.launch
 
 /**
  * ChatViewModel — powers the AI chat assistant.
- * Analyzes user-submitted messages/URLs for scam indicators
- * and provides risk assessments with actionable advice.
+ * Delegates ALL text analysis to the production [ScamDetectionEngine]
+ * so that chat results match what the accessibility service and
+ * background scanner report. Also feeds results into [ThreatManager]
+ * so Dashboard/History stay in sync.
  */
 class ChatViewModel : ViewModel() {
 
@@ -51,36 +54,35 @@ class ChatViewModel : ViewModel() {
         viewModelScope.launch {
             delay(800) // Simulate analysis time
 
-            val analysis = analyzeText(text)
+            // ── Use the PRODUCTION ScamDetectionEngine ──
+            val analysis = ScamDetectionEngine.analyze(text)
             isTyping.value = false
+
+            // Build a rich explanation from the engine result
+            val explanation = buildChatExplanation(analysis)
+
+            val categoryLabel = formatCategory(analysis.category)
 
             messages.add(
                 ChatMessage(
-                    content = analysis.explanation,
+                    content = explanation,
                     isUser = false,
                     riskScore = analysis.riskScore,
                     riskLevel = analysis.riskLevel,
-                    category = analysis.category
+                    category = categoryLabel
                 )
             )
 
             // Feed result into ThreatManager so Dashboard/History stay in sync
             ThreatManager.recordScan()
             if (analysis.riskLevel >= RiskLevel.MEDIUM) {
-                val alertCategory = when (analysis.category) {
-                    "OTP Scam" -> AlertCategory.OTP_SCAM
-                    "Phishing Link" -> AlertCategory.PHISHING_LINK
-                    "Fake Bank Alert" -> AlertCategory.FAKE_BANK_ALERT
-                    "Reward Scam", "Social Engineering" -> AlertCategory.SOCIAL_ENGINEERING
-                    else -> AlertCategory.GENERAL
-                }
                 ThreatManager.addThreat(
-                    title = "${analysis.category} — ${analysis.riskLevel.label}",
+                    title = "${analysis.title}",
                     description = text.take(120).replace("\n", " ").trim(),
                     riskScore = analysis.riskScore,
                     riskLevel = analysis.riskLevel,
                     source = "AI Chat",
-                    category = alertCategory
+                    category = analysis.category
                 )
             }
         }
@@ -96,7 +98,7 @@ class ChatViewModel : ViewModel() {
                     isTyping.value = false
                     messages.add(
                         ChatMessage(
-                            content = "Paste any suspicious message below and I'll analyze it for scam indicators like:\n\n• OTP sharing requests\n• Urgency tactics\n• Fake bank alerts\n• Phishing links\n• Social engineering",
+                            content = "Paste any suspicious message below and I'll analyze it for scam indicators like:\n\n• OTP sharing requests\n• Urgency tactics\n• Fake bank alerts\n• Phishing links\n• UPI payment fraud\n• Social engineering\n• Job/reward scams",
                             isUser = false
                         )
                     )
@@ -122,12 +124,35 @@ class ChatViewModel : ViewModel() {
                 viewModelScope.launch {
                     delay(600)
                     isTyping.value = false
-                    messages.add(
-                        ChatMessage(
-                            content = "🛡️ **Quick Security Audit**\n\n✅ Real-time protection: Active\n✅ OTP scam detection: Enabled\n✅ Link safety scanner: Enabled\n✅ App monitoring: Active\n✅ Notification scanning: Enabled\n\nYour device is being monitored for threats. Enable the Accessibility Service in Settings for full background protection.",
-                            isUser = false
-                        )
-                    )
+
+                    val stats = ThreatManager.stats.value
+                    val recentThreats = ThreatManager.getRecentAlerts(5)
+                    val highRiskCount = recentThreats.count {
+                        it.riskLevel == RiskLevel.DANGER || it.riskLevel == RiskLevel.HIGH
+                    }
+
+                    val auditMessage = buildString {
+                        appendLine("🛡️ **Quick Security Audit**")
+                        appendLine()
+                        appendLine("✅ Real-time protection: Active")
+                        appendLine("✅ OTP scam detection: Enabled")
+                        appendLine("✅ Link safety scanner: Enabled")
+                        appendLine("✅ App monitoring: Active (${stats.appsMonitored} apps)")
+                        appendLine("✅ Notification scanning: Enabled")
+                        appendLine()
+                        appendLine("📊 **Today's Stats:**")
+                        appendLine("• Scans performed: ${stats.scansToday}")
+                        appendLine("• Threats detected today: ${stats.threatsFoundToday}")
+                        appendLine("• Total threats blocked: ${stats.totalThreatsBlocked}")
+                        if (highRiskCount > 0) {
+                            appendLine()
+                            appendLine("⚠️ **$highRiskCount high-risk threats** found recently. Use \"📋 Recent threats\" for details.")
+                        }
+                        appendLine()
+                        appendLine("Enable the Accessibility Service in Settings for full background protection.")
+                    }
+
+                    messages.add(ChatMessage(content = auditMessage, isUser = false))
                 }
             }
             action.contains("Recent threats") -> {
@@ -136,12 +161,53 @@ class ChatViewModel : ViewModel() {
                 viewModelScope.launch {
                     delay(500)
                     isTyping.value = false
-                    messages.add(
-                        ChatMessage(
-                            content = "Check the History tab in the bottom navigation for a detailed list of all detected threats, sorted by severity and timestamp.",
-                            isUser = false
-                        )
-                    )
+
+                    val recentAlerts = ThreatManager.getRecentAlerts(10)
+
+                    val responseContent = if (recentAlerts.isEmpty()) {
+                        "✅ **No threats detected yet!**\n\nYour device is clean. SentinelX is actively monitoring for threats. Any detected scams will appear here and in the History tab."
+                    } else {
+                        buildString {
+                            val dangerCount = recentAlerts.count {
+                                it.riskLevel == RiskLevel.DANGER || it.riskLevel == RiskLevel.HIGH
+                            }
+                            val mediumCount = recentAlerts.count { it.riskLevel == RiskLevel.MEDIUM }
+                            val lowCount = recentAlerts.count {
+                                it.riskLevel == RiskLevel.LOW || it.riskLevel == RiskLevel.SAFE
+                            }
+
+                            appendLine("🚨 **Recent Threat Summary** (last ${recentAlerts.size} alerts)")
+                            appendLine()
+                            if (dangerCount > 0) appendLine("🔴 High/Critical: $dangerCount")
+                            if (mediumCount > 0) appendLine("🟠 Medium Risk: $mediumCount")
+                            if (lowCount > 0) appendLine("🟢 Low/Safe: $lowCount")
+                            appendLine()
+
+                            // Show the most recent threats with details
+                            recentAlerts.take(5).forEachIndexed { index, alert ->
+                                val icon = when (alert.riskLevel) {
+                                    RiskLevel.DANGER -> "🔴"
+                                    RiskLevel.HIGH -> "🟠"
+                                    RiskLevel.MEDIUM -> "🟡"
+                                    RiskLevel.LOW -> "🔵"
+                                    RiskLevel.SAFE -> "🟢"
+                                }
+                                val timeAgo = formatTimeAgo(alert.timestamp)
+                                appendLine("${index + 1}. $icon **${alert.title}** — ${alert.riskScore}%")
+                                appendLine("   _${alert.source} · ${timeAgo}_")
+                                if (alert.description.isNotBlank()) {
+                                    appendLine("   ${alert.description.take(80)}${if (alert.description.length > 80) "…" else ""}")
+                                }
+                                appendLine()
+                            }
+
+                            if (recentAlerts.size > 5) {
+                                appendLine("_...and ${recentAlerts.size - 5} more. Check the History tab for the full list._")
+                            }
+                        }
+                    }
+
+                    messages.add(ChatMessage(content = responseContent, isUser = false))
                 }
             }
             action.contains("Safety tips") -> {
@@ -152,7 +218,7 @@ class ChatViewModel : ViewModel() {
                     isTyping.value = false
                     messages.add(
                         ChatMessage(
-                            content = "💡 **Top Safety Tips**\n\n1. Never share OTPs with anyone — banks will never ask for them\n2. Verify URLs before clicking — look for misspellings\n3. Don't trust urgent messages asking for money\n4. Enable 2FA on all your accounts\n5. Report suspicious messages to 1930 (Cyber Crime Helpline)\n6. Use official banking apps, not links from SMS",
+                            content = "💡 **Top Safety Tips**\n\n1. Never share OTPs with anyone — banks will never ask for them\n2. Verify URLs before clicking — look for misspellings\n3. Don't trust urgent messages asking for money\n4. Enable 2FA on all your accounts\n5. Report suspicious messages to 1930 (Cyber Crime Helpline)\n6. Use official banking apps, not links from SMS\n7. Never pay money upfront to 'receive' a prize or reward\n8. Be wary of job offers that require a registration fee",
                             isUser = false
                         )
                     )
@@ -161,132 +227,69 @@ class ChatViewModel : ViewModel() {
         }
     }
 
-    private data class AnalysisResult(
-        val explanation: String,
-        val riskScore: Int,
-        val riskLevel: RiskLevel,
-        val category: String
-    )
+    // ── Helpers ──
 
-    private fun analyzeText(text: String): AnalysisResult {
-        val lowerText = text.lowercase()
-
-        // Check for OTP scam patterns
-        val hasOtp = Regex("\\b\\d{4,6}\\b").containsMatchIn(text)
-        val hasSharingRequest = listOf("share", "send", "forward", "give", "tell", "provide", "reply with")
-            .any { lowerText.contains(it) }
-        val hasUrgency = listOf("urgent", "immediately", "expire", "blocked", "suspend", "verify now", "last chance", "act now")
-            .any { lowerText.contains(it) }
-        val hasBankKeywords = listOf("bank", "account", "kyc", "pan", "aadhaar", "rbi", "sbi", "hdfc", "icici", "upi", "transaction")
-            .any { lowerText.contains(it) }
-
-        // Check for phishing URL patterns
-        val urlPattern = Regex("https?://[^\\s]+|www\\.[^\\s]+", RegexOption.IGNORE_CASE)
-        val hasUrl = urlPattern.containsMatchIn(text)
-        val hasSuspiciousDomain = listOf(".xyz", ".top", ".tk", ".ml", ".ga", ".cf", "bit.ly", "tinyurl")
-            .any { lowerText.contains(it) }
-
-        // Check for reward/lottery scams
-        val hasRewardScam = listOf("congratulations", "winner", "lottery", "prize", "claim", "reward", "lucky")
-            .any { lowerText.contains(it) }
-
-        // Calculate risk
-        var riskScore = 0
-        val indicators = mutableListOf<String>()
-
-        if (hasOtp && hasSharingRequest) {
-            riskScore += 40
-            indicators.add("OTP sharing request detected")
-        }
-        if (hasOtp) {
-            riskScore += 10
-            indicators.add("Contains OTP/code")
-        }
-        if (hasUrgency) {
-            riskScore += 20
-            indicators.add("Urgency tactics used")
-        }
-        if (hasBankKeywords) {
-            riskScore += 15
-            indicators.add("Banking/financial keywords")
-        }
-        if (hasUrl && hasSuspiciousDomain) {
-            riskScore += 30
-            indicators.add("Suspicious URL detected")
-        } else if (hasUrl) {
-            riskScore += 10
-            indicators.add("Contains URL")
-        }
-        if (hasRewardScam) {
-            riskScore += 25
-            indicators.add("Reward/lottery scam pattern")
-        }
-
-        riskScore = riskScore.coerceIn(0, 100)
-
-        val riskLevel = when {
-            riskScore >= 70 -> RiskLevel.DANGER
-            riskScore >= 50 -> RiskLevel.HIGH
-            riskScore >= 30 -> RiskLevel.MEDIUM
-            riskScore >= 10 -> RiskLevel.LOW
-            else -> RiskLevel.SAFE
-        }
-
-        val category = when {
-            hasOtp && hasSharingRequest -> "OTP Scam"
-            hasUrl && hasSuspiciousDomain -> "Phishing Link"
-            hasBankKeywords && hasUrgency -> "Fake Bank Alert"
-            hasRewardScam -> "Reward Scam"
-            hasUrgency -> "Social Engineering"
-            else -> "General"
-        }
-
-        val explanation = buildString {
-            when (riskLevel) {
-                RiskLevel.DANGER, RiskLevel.HIGH -> {
-                    appendLine("🚨 **$category Detected — Risk: ${riskScore}%**")
-                    appendLine()
-                    appendLine("This message shows strong signs of a scam:")
-                }
-                RiskLevel.MEDIUM -> {
-                    appendLine("⚠️ **Suspicious — Risk: ${riskScore}%**")
-                    appendLine()
-                    appendLine("This message has some suspicious indicators:")
-                }
-                RiskLevel.LOW -> {
-                    appendLine("ℹ️ **Low Risk — Score: ${riskScore}%**")
-                    appendLine()
-                    appendLine("Minor indicators detected:")
-                }
-                RiskLevel.SAFE -> {
-                    appendLine("✅ **Safe — No threats detected**")
-                    appendLine()
-                    appendLine("This message appears safe. No scam indicators found.")
-                }
+    /**
+     * Build a rich chat explanation from the ScamDetectionEngine result.
+     * Includes the title, explanation, indicators, and action advice
+     * in a well-formatted chat-friendly layout.
+     */
+    private fun buildChatExplanation(
+        analysis: com.example.minorproject.data.model.ScamAnalysis
+    ): String = buildString {
+        when (analysis.riskLevel) {
+            RiskLevel.DANGER, RiskLevel.HIGH -> {
+                appendLine("🚨 **${analysis.title} — Risk: ${analysis.riskScore}%**")
             }
-
-            if (indicators.isNotEmpty()) {
-                appendLine()
-                indicators.forEach { appendLine("• $it") }
+            RiskLevel.MEDIUM -> {
+                appendLine("⚠️ **${analysis.title} — Risk: ${analysis.riskScore}%**")
             }
-
-            if (riskLevel != RiskLevel.SAFE) {
-                appendLine()
-                appendLine("**Recommendation:** ${getRecommendation(riskLevel, category)}")
+            RiskLevel.LOW -> {
+                appendLine("ℹ️ **${analysis.title} — Score: ${analysis.riskScore}%**")
+            }
+            RiskLevel.SAFE -> {
+                appendLine("✅ **Safe — No threats detected**")
             }
         }
+        appendLine()
+        appendLine(analysis.explanation)
 
-        return AnalysisResult(explanation, riskScore, riskLevel, category)
+        if (analysis.indicators.isNotEmpty() && analysis.riskLevel != RiskLevel.SAFE) {
+            appendLine()
+            appendLine("**Detected indicators:**")
+            analysis.indicators.forEach { appendLine("• $it") }
+        }
+
+        if (analysis.riskLevel != RiskLevel.SAFE) {
+            appendLine()
+            appendLine("**Recommendation:** ${analysis.actionAdvice}")
+        }
     }
 
-    private fun getRecommendation(riskLevel: RiskLevel, category: String): String {
-        return when (category) {
-            "OTP Scam" -> "Never share your OTP with anyone. Banks and legitimate services will never ask for your OTP. Block and report this number."
-            "Phishing Link" -> "Do not click this link. It likely leads to a fake website designed to steal your credentials. Report it to cybercrime.gov.in."
-            "Fake Bank Alert" -> "Call your bank directly using the number on your card or official app. Do not respond to this message."
-            "Reward Scam" -> "This is a common lottery/reward scam. Legitimate prizes don't require you to pay money or share personal info."
-            "Social Engineering" -> "Be cautious of urgent messages. Verify the sender through an independent channel before taking any action."
-            else -> "Stay alert and verify the source before taking any action."
+    /**
+     * Convert AlertCategory enum to a human-readable label for the chat bubble.
+     */
+    private fun formatCategory(category: AlertCategory): String = when (category) {
+        AlertCategory.OTP_SCAM -> "OTP Scam"
+        AlertCategory.PHISHING_LINK -> "Phishing Link"
+        AlertCategory.UPI_FRAUD -> "UPI Fraud"
+        AlertCategory.SOCIAL_ENGINEERING -> "Social Engineering"
+        AlertCategory.QR_SCAM -> "QR Scam"
+        AlertCategory.FAKE_BANK_ALERT -> "Fake Bank Alert"
+        AlertCategory.GENERAL -> "General"
+    }
+
+    /**
+     * Format a timestamp into a human-readable "X ago" string.
+     */
+    private fun formatTimeAgo(timestamp: Long): String {
+        val diff = System.currentTimeMillis() - timestamp
+        return when {
+            diff < 60_000 -> "just now"
+            diff < 3_600_000 -> "${diff / 60_000} min ago"
+            diff < 86_400_000 -> "${diff / 3_600_000} hrs ago"
+            diff < 604_800_000 -> "${diff / 86_400_000} days ago"
+            else -> "${diff / 604_800_000} weeks ago"
         }
     }
 }

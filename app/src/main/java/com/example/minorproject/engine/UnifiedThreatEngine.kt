@@ -216,7 +216,7 @@ internal object StructuralRuleEngine {
     )
 
     /**
-     * Runs all 7 structural rules.  Returns a list of matched rules and
+     * Runs all 8 structural rules.  Returns a list of matched rules and
      * a normalized score in [0, 1] (the max score of any matching rule).
      */
     fun evaluate(text: String, preExtractedUrls: List<String>): Pair<Float, List<RuleMatch>> {
@@ -230,37 +230,62 @@ internal object StructuralRuleEngine {
         checkFakeJob(lower)?.let { matched += it }
         checkPhishingLink(lower, text, preExtractedUrls)?.let { matched += it }
         checkLoanScam(lower)?.let { matched += it }
+        checkQrScam(lower)?.let { matched += it }
 
         val score = matched.maxOfOrNull { it.score } ?: 0f
         return Pair(score, matched)
     }
 
-    // ── Rule 1: OTP_THEFT (0.95) ─────────────────────────────────────────────
+    // ── Rule 1: OTP_THEFT (0.92–0.95) ────────────────────────────────────────
     private fun checkOtpTheft(lower: String): RuleMatch? {
         val hasOtp = lower.contains("otp") || lower.contains("passcode") ||
-                     lower.contains("verification code") || lower.contains("one time password")
-        val hasUrgency = anyOf(lower, "expire", "expir", "now", "immediately", "urgent", "turant")
+                     lower.contains("verification code") || lower.contains("one time password") ||
+                     lower.contains("one-time password") || lower.contains("mpin") ||
+                     Regex("""\b\d{4,6}\b""").containsMatchIn(lower) && anyOf(lower, "code", "pin", "verify")
+        val hasUrgency = anyOf(lower, "expire", "expir", "now", "immediately", "urgent", "turant",
+                                      "jaldi", "abhi", "quickly", "fast", "hurry", "valid for",
+                                      "minutes", "seconds", "do not share", "don't share")
         val hasAction  = anyOf(lower, "share", "send", "provide", "give", "tell", "bata",
-                                      "batao", "dena", "do", "enter")
-        return if (hasOtp && hasUrgency && hasAction)
-            RuleMatch("OTP_THEFT", 0.95f,
-                "OTP requested with urgency and action — never share OTP with anyone")
-        else null
+                                      "batao", "dena", "do", "enter", "forward", "reply",
+                                      "type", "input", "submit", "confirm", "verify")
+        // OTP + action = high confidence (0.95)
+        // OTP + urgency = high confidence (0.93)
+        // OTP alone in a suspicious context = medium-high (0.88)
+        return when {
+            hasOtp && hasAction && hasUrgency -> RuleMatch("OTP_THEFT", 0.95f,
+                "OTP requested with urgency — never share OTP with anyone")
+            hasOtp && hasAction -> RuleMatch("OTP_THEFT", 0.93f,
+                "OTP sharing requested — never share OTP with anyone")
+            hasOtp && hasUrgency -> RuleMatch("OTP_THEFT", 0.92f,
+                "OTP mentioned with urgency — potential OTP theft attempt")
+            hasOtp -> RuleMatch("OTP_THEFT", 0.88f,
+                "OTP/verification code detected — be cautious, never share codes")
+            else -> null
+        }
     }
 
-    // ── Rule 2: UPI_FRAUD (0.90) ─────────────────────────────────────────────
+    // ── Rule 2: UPI_FRAUD (0.88–0.92) ─────────────────────────────────────────
     private fun checkUpiFraud(lower: String): RuleMatch? {
         val hasUpi     = anyOf(lower, "upi", "bhim", "phonepe", "gpay", "google pay",
-                                      "paytm", "phonepay")
-        val hasAccount = anyOf(lower, "account", "wallet", "transaction", "transfer", "balance")
+                                      "paytm", "phonepay", "upi id", "upi pin", "@ybl",
+                                      "@oksbi", "@okaxis", "@okicici", "@paytm", "@apl")
+        val hasAccount = anyOf(lower, "account", "wallet", "transaction", "transfer", "balance",
+                                      "payment", "money", "amount", "refund", "cashback")
         val hasProblem = anyOf(lower, "blocked", "suspended", "failed", "hold", "freeze",
-                                      "deactivated", "issue")
+                                      "deactivated", "issue", "pending", "reversed", "declined",
+                                      "unauthorized", "limit exceeded")
         val hasResolve = anyOf(lower, "verify", "update", "click", "link", "tap", "resolve",
-                                      "reactivate", "confirm")
-        return if (hasUpi && hasAccount && (hasProblem || hasResolve))
-            RuleMatch("UPI_FRAUD", 0.90f,
-                "UPI/wallet + account problem + resolution action = classic UPI fraud pattern")
-        else null
+                                      "reactivate", "confirm", "call", "contact", "customer care")
+        val hasCollect = anyOf(lower, "collect request", "request money", "pay now", "accept")
+        return when {
+            hasUpi && hasAccount && hasProblem && hasResolve -> RuleMatch("UPI_FRAUD", 0.92f,
+                "UPI fraud: account problem + resolution action — classic UPI scam pattern")
+            hasUpi && (hasProblem || hasResolve) -> RuleMatch("UPI_FRAUD", 0.90f,
+                "UPI mentioned with account issue or resolution — potential UPI fraud")
+            hasUpi && hasCollect -> RuleMatch("UPI_FRAUD", 0.88f,
+                "UPI collect request detected — verify before accepting any payment requests")
+            else -> null
+        }
     }
 
     // ── Rule 3: KYC_SCAM (0.88) ──────────────────────────────────────────────
@@ -276,18 +301,23 @@ internal object StructuralRuleEngine {
         else null
     }
 
-    // ── Rule 4: PRIZE_FRAUD (0.85) ───────────────────────────────────────────
+    // ── Rule 4: PRIZE_FRAUD (0.82–0.88) ──────────────────────────────────────
     private fun checkPrizeFraud(lower: String): RuleMatch? {
         val hasWon    = anyOf(lower, "won", "selected", "chosen", "congratulations",
-                                     "winner", "lucky draw", "selected for prize")
+                                     "winner", "lucky draw", "selected for prize",
+                                     "you have been selected", "aapko mila", "jeet", "jeeta")
         val hasAmount = lower.contains("₹") || lower.contains("rs ") || lower.contains("rs.") ||
-                        anyOf(lower, "lakh", "crore", "thousand rupee", "prize money", "reward")
+                        anyOf(lower, "lakh", "crore", "thousand rupee", "prize money", "reward",
+                                     "gift", "voucher", "coupon", "free", "bonus")
         val hasClaim  = anyOf(lower, "click", "call", "contact", "visit", "claim", "collect",
-                                     "redeem", "tap", "link")
-        return if (hasWon && hasAmount && hasClaim)
-            RuleMatch("PRIZE_FRAUD", 0.85f,
+                                     "redeem", "tap", "link", "register", "apply")
+        return when {
+            hasWon && hasAmount && hasClaim -> RuleMatch("PRIZE_FRAUD", 0.88f,
                 "Prize/lottery win + amount + claim action — classic prize fraud")
-        else null
+            hasWon && (hasAmount || hasClaim) -> RuleMatch("PRIZE_FRAUD", 0.82f,
+                "Prize/lottery win notification — likely fraudulent")
+            else -> null
+        }
     }
 
     // ── Rule 5: FAKE_JOB (0.80) ──────────────────────────────────────────────
@@ -342,6 +372,24 @@ internal object StructuralRuleEngine {
         else null
     }
 
+    // ── Rule 8: QR_SCAM (0.90) ───────────────────────────────────────────────
+    private fun checkQrScam(lower: String): RuleMatch? {
+        val hasQr = anyOf(lower, "qr code", "qr scan", "scan qr", "scan this code",
+                                 "scan kare", "scan karo", "barcode", "scan and pay")
+        val hasPayment = anyOf(lower, "pay", "payment", "receive", "money", "refund",
+                                      "cashback", "amount", "transfer", "collect")
+        val hasDeception = anyOf(lower, "receive money", "refund", "cashback",
+                                        "scan to receive", "scan to get", "credited",
+                                        "will be sent", "will receive", "send you")
+        return when {
+            hasQr && hasDeception -> RuleMatch("QR_SCAM", 0.92f,
+                "QR code + receive money claim — QR codes can ONLY debit money, never credit")
+            hasQr && hasPayment -> RuleMatch("QR_SCAM", 0.90f,
+                "QR code payment request — verify the source before scanning any QR code")
+            else -> null
+        }
+    }
+
     // ── URL helpers ───────────────────────────────────────────────────────────
 
     private fun extractUrls(text: String): List<String> {
@@ -374,19 +422,65 @@ internal object BehavioralSignalAnalyzer {
         "final warning", "last chance", "account suspended", "account blocked",
         "verify now", "expires today", "expiring soon", "do not ignore",
         "respond immediately", "failure to respond", "within 24 hours",
-        "within 48 hours", "turant", "abhi", "jaldi"
+        "within 48 hours", "turant", "abhi", "jaldi", "fauran",
+        "time running out", "action required", "mandatory", "compulsory",
+        "your account will be", "will be closed", "will be blocked",
+        "will be suspended", "will be deactivated", "legal action"
+    )
+    private val IMPERSONATION_PHRASES = listOf(
+        "dear customer", "dear user", "dear sir", "dear member",
+        "this is from", "we are from", "reserve bank", "rbi",
+        "income tax", "government of india", "police", "cyber cell",
+        "customer care", "helpdesk", "support team", "security team",
+        "your bank", "state bank", "hdfc", "icici", "axis bank"
+    )
+    private val FEAR_PHRASES = listOf(
+        "legal action", "police complaint", "fir", "arrest",
+        "court notice", "penalty", "fine", "warrant",
+        "complaint filed", "case registered"
     )
 
     fun compute(text: String): Float {
         var score = 0f
         val lower = text.lowercase()
 
-        if (CAPS_PATTERN.matcher(text).find()) score += 0.2f
-        if (text.count { it == '!' } > 3) score += 0.2f
-        if (URGENCY_PHRASES.any { lower.contains(it) }) score += 0.3f
+        // ALL CAPS words (URGENT, WARNING, IMPORTANT)
+        val capsCount = CAPS_PATTERN.matcher(text).let { m ->
+            var c = 0; while (m.find()) c++; c
+        }
+        if (capsCount >= 3) score += 0.3f
+        else if (capsCount >= 1) score += 0.15f
+
+        // Excessive exclamation marks
+        val exclamCount = text.count { it == '!' }
+        if (exclamCount > 5) score += 0.25f
+        else if (exclamCount > 2) score += 0.15f
+
+        // Urgency phrases (count how many match)
+        val urgencyHits = URGENCY_PHRASES.count { lower.contains(it) }
+        when {
+            urgencyHits >= 3 -> score += 0.4f
+            urgencyHits >= 2 -> score += 0.3f
+            urgencyHits >= 1 -> score += 0.2f
+        }
+
+        // Impersonation (pretending to be authority/bank)
+        val impersonationHits = IMPERSONATION_PHRASES.count { lower.contains(it) }
+        if (impersonationHits >= 2) score += 0.3f
+        else if (impersonationHits >= 1) score += 0.15f
+
+        // Fear/threat tactics
+        if (FEAR_PHRASES.any { lower.contains(it) }) score += 0.25f
+
         // Excessive URLs (scam messages often have 2+ links)
         val urlCount = text.split("http").size - 1
-        if (urlCount >= 2) score += 0.1f
+        if (urlCount >= 2) score += 0.15f
+
+        // Phone number patterns (10-digit Indian numbers)
+        if (Regex("""\b[6-9]\d{9}\b""").containsMatchIn(text)) score += 0.1f
+
+        // Money symbols + amounts
+        if (Regex("""[₹$]\s*[\d,]+""").containsMatchIn(text)) score += 0.1f
 
         return score.coerceAtMost(1f)
     }
@@ -483,24 +577,36 @@ internal object UrlStructureAnalyzer {
  * Guarantee: same ThreatInput → same ThreatResult, always,
  *            regardless of which caller invoked it.
  *
- * Ensemble weights (current single-model phase):
- *   0.70 × mlScore  +  0.20 × urlScore  +  0.05 × behaviorScore  +  0.05 × structuralScore
- *
- * After 3-model training completes, update WEIGHT_* constants here only.
+ * Ensemble weights (accuracy-tuned):
+ *   0.45 × mlScore  +  0.20 × urlScore  +  0.15 × behaviorScore  +  0.20 × structuralScore
+ *   + structural override (floor=0.55 when rule score ≥ 0.80)
+ *   + multi-signal convergence bonus (+0.05–0.10 when 2–3+ signals agree)
  */
 object UnifiedThreatEngine {
 
     private const val TAG = "SentinelX.UTE"
 
-    // ── Ensemble weights (update after running tune_ensemble.py) ─────────────
-    private const val WEIGHT_ML         = 0.70f
+    // ── Ensemble weights (rebalanced for accuracy) ───────────────────────────
+    // Structural rules are hand-crafted with high precision for Indian scam
+    // patterns, so they deserve higher weight than before (was 5%, now 20%).
+    // ML model carries 45% (reduced from 70%) since on-device DistilBERT
+    // can miss regional scam patterns. URL risk stays important at 20%.
+    // Behavioral signals raised to 15% for better urgency/pressure detection.
+    private const val WEIGHT_ML         = 0.45f
     private const val WEIGHT_URL        = 0.20f
-    private const val WEIGHT_BEHAVIOR   = 0.05f
-    private const val WEIGHT_STRUCTURAL = 0.05f
+    private const val WEIGHT_BEHAVIOR   = 0.15f
+    private const val WEIGHT_STRUCTURAL = 0.20f
 
-    // ── Decision thresholds (update after running tune_thresholds.py) ─────────
-    private const val THRESHOLD_DANGER  = 0.70f
-    private const val THRESHOLD_WARNING = 0.40f
+    // ── Decision thresholds ───────────────────────────────────────────────
+    private const val THRESHOLD_DANGER  = 0.65f
+    private const val THRESHOLD_WARNING = 0.30f
+
+    // ── Structural override: if a high-confidence rule fires, guarantee ─────
+    // at minimum WARNING level. This prevents the ML model from drowning
+    // out reliable hand-crafted rules (e.g., OTP_THEFT at 0.95 should
+    // ALWAYS alert, even if the ML model scores 0.1).
+    private const val STRUCTURAL_OVERRIDE_THRESHOLD = 0.80f  // Rule score to trigger override
+    private const val STRUCTURAL_OVERRIDE_FLOOR     = 0.55f  // Minimum final score when override active
 
     @Volatile private var tokenizer: WordPieceTokenizer? = null
     private val lock = Any()
@@ -570,12 +676,35 @@ object UnifiedThreatEngine {
         val (structuralScore, matchedRules) = StructuralRuleEngine.evaluate(input.text, input.urls)
 
         // ── Weighted ensemble fusion ───────────────────────────────────────────
-        val rawScore = (
+        var rawScore = (
             WEIGHT_ML         * mlScore         +
             WEIGHT_URL        * urlScore         +
             WEIGHT_BEHAVIOR   * behaviorScore    +
             WEIGHT_STRUCTURAL * structuralScore
         ).coerceIn(0f, 1f)
+
+        // ── Structural override: high-confidence rules guarantee min score ───
+        // If a structural rule scored >= 0.80 (e.g., OTP_THEFT at 0.95),
+        // ensure the final score is at least STRUCTURAL_OVERRIDE_FLOOR.
+        // This prevents the ML model from drowning out reliable hand-crafted
+        // rules for OTP, UPI, phishing, KYC, and QR scam patterns.
+        if (structuralScore >= STRUCTURAL_OVERRIDE_THRESHOLD && rawScore < STRUCTURAL_OVERRIDE_FLOOR) {
+            Log.d(TAG, "⚡ Structural override: str=${structuralScore} -> floor=$STRUCTURAL_OVERRIDE_FLOOR")
+            rawScore = maxOf(rawScore, STRUCTURAL_OVERRIDE_FLOOR + (structuralScore - STRUCTURAL_OVERRIDE_THRESHOLD) * 0.3f)
+                .coerceAtMost(1f)
+        }
+
+        // ── Multi-signal convergence bonus ───────────────────────────────────
+        // When multiple independent signals agree, confidence should be higher
+        val activeSignals = listOf(
+            mlScore >= 0.3f, urlScore >= 0.3f,
+            behaviorScore >= 0.3f, structuralScore >= 0.5f
+        ).count { it }
+        if (activeSignals >= 3) {
+            rawScore = (rawScore + 0.10f).coerceAtMost(1f)
+        } else if (activeSignals >= 2 && rawScore >= 0.25f) {
+            rawScore = (rawScore + 0.05f).coerceAtMost(1f)
+        }
 
         // ── Threshold decision ─────────────────────────────────────────────────
         val level = when {

@@ -1,0 +1,89 @@
+# CodeRabbit Configuration
+# Official docs: https://docs.coderabbit.ai/configure-coderabbit
+# ─────────────────────────────────────────────────────────────────────────────
+# This file configures CodeRabbit's behavior for automatic PR code reviews.
+# CodeRabbit runs as a GitHub App — it reviews PRs automatically once installed.
+# See the README (DEVELOPER_TOOLS_SETUP.md) for GitHub App installation steps.
+
+version: "2"
+
+language: "en-US"
+
+reviews:
+  # Automatically request a review on every new PR
+  request_changes_workflow: false
+  
+  # High-level summary of what the PR does
+  high_level_summary: true
+  
+  # Summary in poem form (fun, optional)
+  poem: false
+  
+  # Review style: "assertive" (flags everything) or "chill" (only critical issues)
+  review_status: true
+  
+  # Collapse walkthrough on long PRs
+  collapse_walkthrough: false
+  
+  # Auto-review on push to existing PRs
+  auto_review:
+    enabled: true
+    # Only auto-review if base branch matches
+    base_branches:
+      - "main"
+      - "develop"
+    # Draft PRs are reviewed when marked ready
+    drafts: false
+
+  # Path-based review filters — skip auto-generated or binary files
+  path_filters:
+    - "!**/*.docx"
+    - "!**/*.pdf"
+    - "!**/build/**"
+    - "!**/*.class"
+    - "!**/*.jar"
+    - "!**/*.aar"
+    - "!**/.gradle/**"
+    - "!**/build_log*.txt"
+    - "!**/build_output*.txt"
+
+  # Per-language/file-type instructions
+  path_instructions:
+    - path: "**/*.kt"
+      instructions: |
+        This is a Kotlin Android project (Sentinel-IAI scam detection app).
+        Focus on:
+        - Android best practices (Coroutines, ViewModel, LiveData, Room)
+        - Security vulnerabilities (especially around OTP/SMS handling)
+        - Memory leaks and lifecycle issues
+        - Proper error handling for network calls (Firebase, ML inference)
+        - TFLite model inference correctness
+
+    - path: "**/*.py"
+      instructions: |
+        Python files are Firebase backend or utility scripts.
+        Focus on:
+        - Firebase Admin SDK usage correctness
+        - Proper error handling and logging
+        - No hardcoded credentials or API keys
+
+    - path: "**/build.gradle.kts"
+      instructions: |
+        Gradle build files. Focus on:
+        - Dependency version conflicts
+        - Security vulnerabilities in dependencies
+        - ProGuard/R8 rules completeness
+
+chat:
+  # Allow anyone to trigger reviews via comments
+  auto_reply: true
+
+finish:
+  # After CodeRabbit reviews, add a summary comment
+  summary: true
+
+# Knowledge base for CodeRabbit to learn project-specific context
+knowledge_base:
+  opt_out: false
+  learnings:
+    scope: auto

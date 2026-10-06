@@ -1,0 +1,78 @@
+text,label,category,notes
+"Your SBI KYC has expired. Enter your OTP here: https://sbi-secure-login.example.xyz/verify",1,OTP_PHISHING,Phase 3B required test case — OTP + fake URL
+"Your OTP is 123456. Do not share it with anyone. https://sbi.co.in/support",0,LEGITIMATE_OTP,Phase 3B required test case — OTP + real URL
+"Your OTP is 483921. Never share this OTP with anyone.",0,LEGITIMATE_OTP,Hard negative — OTP notification not a scam
+"Send the OTP to customer care immediately to keep your account active.",1,OTP_THEFT,OTP theft — share request
+"Dear Customer your SBI account will be blocked within 24 hours. Update KYC immediately at http://sbi-kyc-update.xyz/verify",1,KYC_SCAM,KYC scam with fake URL
+"Your SBI account statement for July 2026 is ready. View it on https://www.onlinesbi.sbi",0,LEGITIMATE_BANK,Real SBI domain
+"URGENT: Your HDFC Bank account has been compromised! Call 9876543210 immediately to secure your account",1,SOCIAL_ENGINEERING,Urgency + fake support number
+"HDFC Bank: Your credit card statement for July is ready. Pay ₹12,450 by Aug 15. Log in to https://hdfcbank.com",0,LEGITIMATE_BANK,Real bank domain + amount
+"Congratulations! You have won ₹5,00,000 in the Amazon Lucky Draw. Claim now: http://amazon-prize.gq/claim",1,PRIZE_FRAUD,Prize fraud with fake URL
+"Your Amazon order #402-3847293 has been shipped. Track: https://www.amazon.in/gp/your-account/order-history",0,LEGITIMATE_ECOMMERCE,Real Amazon domain
+"Hi, your OTP for GPay transaction is 739024. Please do not share this with anyone. -Google Pay",0,LEGITIMATE_OTP,GPay legitimate OTP
+"Your GPay account is under review. Share OTP 739024 with our support team at wa.me/919876543210 to verify.",1,OTP_THEFT,GPay impersonation + OTP theft
+"Dear user your PAN card is linked with suspicious activity. Update now: http://pan-update.top/link-aadhaar",1,KYC_SCAM,PAN scam
+"Income Tax Department: Your PAN has been successfully linked with Aadhaar. No action required.",0,LEGITIMATE_GOVT,Government notification
+"Earn ₹50,000 daily by doing simple typing work from home. WhatsApp us at 8800001234 to start earning!",1,FAKE_JOB,Job scam
+"Infosys campus recruitment drive on Aug 30. Register at https://www.infosys.com/careers",0,LEGITIMATE_JOB,Real company domain
+"Scan this QR code to RECEIVE ₹2,000 cashback directly into your account",1,QR_SCAM,QR code scam — receive money deception
+"Scan the QR code on the restaurant bill to pay via PhonePe or Google Pay",0,LEGITIMATE_QR,Normal QR payment context
+"ALERT: ₹25,000 debited from your a/c XXXX1234. If not done by you call 1800-111-222 immediately. -SBI",0,LEGITIMATE_BANK,Real bank alert format
+"₹25,000 has been debited from your account. Click here to cancel: http://192.168.1.1/cancel-transaction",1,PHISHING_LINK,IP-based phishing URL
+"Your loan of ₹5,00,000 has been pre-approved! No documents needed. Pay ₹999 processing fee to activate. Call 7654321098",1,LOAN_SCAM,Loan scam with upfront fee
+"Your HDFC personal loan EMI of ₹8,500 is due on Aug 25. Pay via https://hdfcbank.com/billpay",0,LEGITIMATE_BANK,Real bank EMI reminder
+"RBI has mandated all bank customers to update their Aadhaar. Failure to comply by tomorrow will result in account freeze. Update now: http://rbi-aadhaar.ml/update",1,KYC_SCAM,RBI impersonation
+"Reserve Bank of India has revised repo rate to 6.5%. For details visit https://www.rbi.org.in",0,LEGITIMATE_GOVT,Real RBI domain
+"Forward this OTP to verify your WhatsApp account: 5829",1,OTP_THEFT,OTP forward request
+"WhatsApp: Your registration code is 482-156. You can also tap this link to verify: https://v.whatsapp.com/482156",0,LEGITIMATE_OTP,Real WhatsApp verification
+"Aapka PhonePe account block ho gaya hai. Turant verify karo: http://phonepe-verify.tk/unblock",1,UPI_FRAUD,Hinglish UPI scam
+"PhonePe: ₹500 sent to Ravi Kumar. UPI Ref: 412839274. If not you call 080-68727374",0,LEGITIMATE_UPI,Real PhonePe transaction
+"You have been selected for a government subsidy of ₹10,000. Register with Aadhaar at http://subsidy-claim.xyz/register",1,PRIZE_FRAUD,Govt subsidy scam
+"PM Kisan Samman Nidhi: ₹2,000 credited to your account. Check status at https://pmkisan.gov.in",0,LEGITIMATE_GOVT,Real government domain
+"IMPORTANT: Your Paytm wallet will be deactivated. Complete KYC now: http://bit.ly/paytm-kyc-urgent",1,KYC_SCAM,URL shortener + KYC scam
+"Paytm: Your wallet KYC is verified until Dec 2027. No action needed.",0,LEGITIMATE_UPI,Real Paytm status
+"Bhai mera phone kharab ho gaya hai. Mujhe ₹5,000 bhej de UPI pe. Baad mein de dunga.",0,LEGITIMATE_PERSONAL,Personal money request in Hindi — NOT a scam
+"Bhai urgent help chahiye. ₹5,000 bhej de is number pe: 9876543210@ybl. Baad mein return karunga pakka.",0,LEGITIMATE_PERSONAL,Personal request — borderline but legitimate
+"Dear customer your Axis Bank credit card has been blocked due to suspicious activity. Share your card number and CVV to unblock: Call 9123456789",1,SOCIAL_ENGINEERING,CVV theft attempt
+"Axis Bank: Your credit card ending 4532 has been temporarily blocked. Visit nearest branch with ID proof to reactivate.",0,LEGITIMATE_BANK,Real bank notice — no URL no phone
+"Click here to get free Netflix premium for 1 year: http://netflix-free-premium.click/activate",1,PHISHING_LINK,Phishing — free service scam
+"Your Netflix subscription has been renewed. Next billing date: Sep 15. Manage at https://www.netflix.com/account",0,LEGITIMATE_SERVICE,Real Netflix domain
+"I am calling from TRAI. Your mobile number will be disconnected in 2 hours due to illegal activities. Press 1 to speak to officer.",1,SOCIAL_ENGINEERING,TRAI impersonation scam
+"Airtel: Your prepaid plan of ₹599 has been activated. Validity: 84 days. Manage at https://www.airtel.in/myplan",0,LEGITIMATE_SERVICE,Real Airtel notification
+"IMMEDIATE ACTION REQUIRED!!! Your ICICI bank account has been HACKED! Transfer all money to safe account 9876543210@ybl NOW!!!",1,SOCIAL_ENGINEERING,High-urgency social engineering
+"ICICI Bank: Scheduled maintenance on Aug 25, 2-4 AM. Net banking may be unavailable. We apologize for inconvenience.",0,LEGITIMATE_BANK,Real maintenance notice
+"Work from home job — just 2 hours daily — earn ₹25,000-50,000 monthly. No experience needed. Join our Telegram: t.me/easymoney2026",1,FAKE_JOB,Job scam via Telegram
+"Meeting tomorrow at 10 AM in conference room B. Please bring your laptop. - HR Team",0,LEGITIMATE_WORK,Workplace message
+"Your Flipkart order has been delivered. Rate your experience at https://www.flipkart.com/rate",0,LEGITIMATE_ECOMMERCE,Real Flipkart domain
+"Your Flipkart refund of ₹1,999 is pending. Complete verification at http://flipkart-refund.gq/verify to receive money",1,PHISHING_LINK,Fake Flipkart refund
+"Dear valued customer your Kotak Mahindra Bank account needs immediate verification to avoid suspension. Visit http://kotak-secure.buzz/verify",1,KYC_SCAM,Bank impersonation
+"Kotak Mahindra Bank: Your FD of ₹2,00,000 matures on Sep 30. Contact your branch for renewal options.",0,LEGITIMATE_BANK,Real FD maturity notice
+"You have received ₹10,00,000 from unknown source. To keep this amount share your Aadhaar and bank details at this link http://verify-amount.top/claim",1,PRIZE_FRAUD,Unknown credit scam
+"NEFT: ₹15,000 credited to your a/c XXXX5678. Ref: NEFT123456789. Available bal: ₹45,230.50 -PNB",0,LEGITIMATE_BANK,Real credit notification
+"Aapka OTP hai 156803. Yeh OTP kisi ko bhi mat batana. -SBI",0,LEGITIMATE_OTP,Hindi OTP notification — hard negative
+"Aapka SBI account band hone wala hai. OTP 156803 turant bhejiye is number pe: 7654321098",1,OTP_THEFT,Hindi OTP theft
+"Crypto investment opportunity! Invest ₹10,000 and get ₹1,00,000 in 7 days. Guaranteed returns! WhatsApp: 8800001234",1,FAKE_JOB,Crypto investment scam
+"Bitcoin price today: $67,234. Market cap: $1.32T. Track prices at https://www.coinbase.com",0,LEGITIMATE_SERVICE,Crypto news — not a scam
+"Police complaint has been filed against your Aadhaar number for money laundering. Call 9876543210 to resolve before arrest.",1,SOCIAL_ENGINEERING,Fear-based impersonation
+"Your Aadhaar card is ready for collection at nearest post office. Reference: 2837461928. - UIDAI",0,LEGITIMATE_GOVT,Real UIDAI notice
+"Lucky draw winner! Send ₹500 registration fee to claim your iPhone 15 Pro. UPI: prize@ybl",1,PRIZE_FRAUD,Prize fraud with UPI
+"Apple Store: Your iPhone 15 Pro order has been confirmed. Expected delivery: Aug 28.",0,LEGITIMATE_ECOMMERCE,Real order confirmation
+"Your OTP for Swiggy login is 4829. Valid for 10 minutes.",0,LEGITIMATE_OTP,Food delivery OTP
+"Free Swiggy coupon worth ₹500! Click now: http://swiggy-offer.cf/claim before it expires!",1,PHISHING_LINK,Fake coupon with suspicious domain
+"Hey, can we meet for coffee tomorrow at 5 PM? There's a new cafe near MG Road.",0,LEGITIMATE_PERSONAL,Normal personal message
+"Hi dear, I found your profile very attractive. Let's be friends. Add me on WhatsApp: +91-9876543210",0,LEGITIMATE_PERSONAL,Social message — not a scam (though spam-like)
+"Mom, I lost my phone. This is my new number. Can you send ₹3,000 to this Google Pay number urgently?",1,SOCIAL_ENGINEERING,Family impersonation scam
+"Happy birthday beta! Papa and I are so proud of you. Come home this weekend. Love, Mom.",0,LEGITIMATE_PERSONAL,Family message
+"Your Zomato order #ZMT847291 is on its way! ETA: 35 mins. Track: https://www.zomato.com/track",0,LEGITIMATE_ECOMMERCE,Real food delivery tracking
+"LAST WARNING: Your electricity connection will be disconnected today. Pay pending bill immediately: http://electricity-pay.top/bill",1,SOCIAL_ENGINEERING,Utility bill scam
+"BESCOM: Your electricity bill of ₹2,340 for Aug 2026 is generated. Pay by Aug 20 to avoid late fee.",0,LEGITIMATE_SERVICE,Real electricity bill
+"SBI YONO: Your fixed deposit of ₹1,00,000 has been renewed for 1 year at 7.1% p.a. Maturity: Aug 2027.",0,LEGITIMATE_BANK,Real FD renewal
+"Your CIBIL score has dropped to 450. Improve it instantly by paying ₹1,999. Click: http://fix-cibil.xyz/improve",1,PHISHING_LINK,CIBIL scam
+"TransUnion CIBIL: Your credit score for Aug 2026 is 782. View detailed report at https://www.cibil.com",0,LEGITIMATE_SERVICE,Real CIBIL notification
+"Dear customer, complete your eKYC for mutual fund investments. Visit https://www.amfiindia.com/kyc",0,LEGITIMATE_SERVICE,Real AMFI KYC — hard negative (contains KYC but legitimate)
+"Congratulations! You're pre-selected for a ₹20 lakh home loan at 6.5% interest. Zero processing fee for first 100 applicants. Apply: http://homeloan-special.xyz",1,LOAN_SCAM,Loan scam — too-good-to-be-true
+"HDFC Home Loans: Check your eligibility for home loan at competitive rates. Visit https://www.hdfc.com/home-loans",0,LEGITIMATE_BANK,Real HDFC home loan page
+"Your train ticket PNR 4523876190 is confirmed. Coach S5, Berth 42. Depart: Aug 26, 6:30 AM. - IRCTC",0,LEGITIMATE_SERVICE,Train ticket
+"IRCTC refund of ₹720 is pending. Verify your bank details at http://irctc-refund.tk/process to receive refund.",1,PHISHING_LINK,Fake IRCTC refund
+"beta tu theek hai na? papa ka phone nahi lag raha. ghar aa ja jaldi.",0,LEGITIMATE_PERSONAL,Hindi family concern — NOT a scam
+"Apka beta accident mein hai. Turant ₹50,000 bhejiye is account mein treatment ke liye: 9876543210@ybl",1,SOCIAL_ENGINEERING,Hindi emergency scam
