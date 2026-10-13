@@ -236,31 +236,76 @@ internal object StructuralRuleEngine {
         return Pair(score, matched)
     }
 
-    // ── Rule 1: OTP_THEFT (0.92–0.95) ────────────────────────────────────────
+    // ── Rule 1: OTP_THEFT (0.72–0.95) ────────────────────────────────────────
+    //
+    // KEY DISTINCTION:
+    //   LEGITIMATE OTP: "Your OTP is 483921. Never share this with anyone."
+    //   THEFT ATTEMPT:  "Send your OTP to our agent to keep account active."
+    //
+    // "Never share" / "do not share" are LEGITIMACY signals issued by real
+    // services — they should REDUCE threat score, not increase it.
+    // They belong to a negation list, NOT the urgency list.
+    //
     private fun checkOtpTheft(lower: String): RuleMatch? {
         val hasOtp = lower.contains("otp") || lower.contains("passcode") ||
                      lower.contains("verification code") || lower.contains("one time password") ||
                      lower.contains("one-time password") || lower.contains("mpin") ||
-                     Regex("""\b\d{4,6}\b""").containsMatchIn(lower) && anyOf(lower, "code", "pin", "verify")
-        val hasUrgency = anyOf(lower, "expire", "expir", "now", "immediately", "urgent", "turant",
-                                      "jaldi", "abhi", "quickly", "fast", "hurry", "valid for",
-                                      "minutes", "seconds", "do not share", "don't share")
-        val hasAction  = anyOf(lower, "share", "send", "provide", "give", "tell", "bata",
-                                      "batao", "dena", "do", "enter", "forward", "reply",
-                                      "type", "input", "submit", "confirm", "verify")
-        // OTP + action = high confidence (0.95)
-        // OTP + urgency = high confidence (0.93)
-        // OTP alone in a suspicious context = medium-high (0.88)
+                     (Regex("""\b\d{4,6}\b""").containsMatchIn(lower) && anyOf(lower, "code", "pin", "verify"))
+
+        if (!hasOtp) return null
+
+        // LEGITIMACY signals — presence means this is likely a genuine OTP delivery
+        // These NEGATE the threat unless a counter-signal also exists
+        val hasLegitimacyPhrase = anyOf(lower,
+            "never share", "do not share", "don't share", "do not disclose",
+            "don't disclose", "bank never asks", "never ask for otp",
+            "not share", "valid for", "generated for", "one-time",
+            "this otp is", "your otp is", "otp is valid")
+
+        // EXTERNAL REQUEST signals — someone else asking YOU to give them the OTP
+        val hasExternalRequest = anyOf(lower,
+            "share your otp", "share the otp", "send your otp", "send the otp",
+            "provide your otp", "provide the otp", "give your otp", "give the otp",
+            "tell your otp", "tell the otp", "forward your otp", "enter your otp on",
+            "enter otp on", "submit your otp", "submit otp", "customer care",
+            "agent", "executive", "our team", "helpline", "support team")
+
+        // URGENCY signals (genuine time-sensitive language WITHOUT requesting to share)
+        val hasUrgency = anyOf(lower, "expire", "expir", "urgent", "turant",
+            "jaldi", "abhi", "quickly", "hurry", "immediately")
+
+        // GENERIC action words that could mean "enter on the legitimate site" OR "share with attacker"
+        val hasAmbiguousAction = anyOf(lower, "enter", "submit", "confirm", "verify", "type", "input")
+
         return when {
-            hasOtp && hasAction && hasUrgency -> RuleMatch("OTP_THEFT", 0.95f,
-                "OTP requested with urgency — never share OTP with anyone")
-            hasOtp && hasAction -> RuleMatch("OTP_THEFT", 0.93f,
-                "OTP sharing requested — never share OTP with anyone")
-            hasOtp && hasUrgency -> RuleMatch("OTP_THEFT", 0.92f,
-                "OTP mentioned with urgency — potential OTP theft attempt")
-            hasOtp -> RuleMatch("OTP_THEFT", 0.88f,
-                "OTP/verification code detected — be cautious, never share codes")
-            else -> null
+            // HIGHEST RISK: externally requested with urgency
+            hasExternalRequest && hasUrgency ->
+                RuleMatch("OTP_THEFT", 0.95f,
+                    "OTP requested by external party with urgency — classic OTP theft pattern")
+
+            // HIGH RISK: externally requested (no urgency but someone is asking for the OTP)
+            hasExternalRequest ->
+                RuleMatch("OTP_THEFT", 0.93f,
+                    "Someone asking you to share/send your OTP — never share OTP with anyone")
+
+            // LEGITIMACY OVERRIDE: "never share" / "do not share" present AND no external request
+            // → This looks like a real OTP delivery message
+            hasLegitimacyPhrase && !hasExternalRequest ->
+                null  // NOT a theft attempt — legitimate OTP delivery
+
+            // MEDIUM RISK: OTP + urgency, no external request, no legitimacy phrase
+            hasUrgency && !hasLegitimacyPhrase ->
+                RuleMatch("OTP_THEFT", 0.72f,
+                    "OTP mentioned with urgency — verify source before entering code")
+
+            // LOW-MEDIUM RISK: OTP + ambiguous action only (e.g., "enter OTP to login")
+            hasAmbiguousAction && !hasLegitimacyPhrase ->
+                RuleMatch("OTP_THEFT", 0.55f,
+                    "OTP entry requested — ensure you are on the official site/app")
+
+            // OTP alone with no context — score low, could be legitimate
+            else ->
+                null  // OTP alone with no threat context is not flagged
         }
     }
 
