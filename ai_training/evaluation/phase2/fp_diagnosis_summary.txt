@@ -1,0 +1,10 @@
+NeuroHawk Phase 2 — FP Diagnosis
+Baseline: baseline_v0 | Threshold: 0.3
+FP count: 0 / 42 legitimate samples
+FPR: 0.0000
+
+PRIMARY CAUSE BREAKDOWN (which signal drove the false positive):
+
+FP CATEGORY BREAKDOWN:
+
+FP CASES (text preview | ml | str | ens | cause):

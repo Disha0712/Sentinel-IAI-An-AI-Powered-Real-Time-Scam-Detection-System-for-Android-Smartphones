@@ -1,0 +1,17 @@
+{
+  "status": "NOT_TESTED",
+  "measured_at": "2026-10-17T06:52:47.771647Z",
+  "reason": "Device not connected to agent shell. ADB not available on PATH.",
+  "reference": {
+    "source": "DB records from Phase 1 smoke test (NOT fixed-protocol)",
+    "p50_ms": 390,
+    "note": "Includes DB write, overlay render, coroutine overhead. NOT pure inference."
+  },
+  "protocol": {
+    "input_text": "HDFC Bank: Your credit card statement for July is ready. Pay Rs 12,450 by Aug 15. Log in to https://hdfcbank.com",
+    "warmup_runs": 5,
+    "timed_runs": 50,
+    "device_state": "Screen ON, no charging, background services at default state"
+  },
+  "next_action": "Run ai_training/measure_latency.py on-device or with ADB connected after Phase 6 APK deployment"
+}

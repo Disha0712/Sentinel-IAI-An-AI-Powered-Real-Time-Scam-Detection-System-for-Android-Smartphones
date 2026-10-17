@@ -1,0 +1,24 @@
+{
+  "run_at": "2026-10-13",
+  "fp_count": 37,
+  "tn_count": 5,
+  "fpr": 0.881,
+  "primary_cause_100pct_ml": true,
+  "category_breakdown": {
+    "LEGITIMATE_OTP": 5,
+    "LEGITIMATE_BANK": 10,
+    "LEGITIMATE_ECOMMERCE": 4,
+    "LEGITIMATE_GOVT": 4,
+    "LEGITIMATE_JOB": 1,
+    "LEGITIMATE_QR": 1,
+    "LEGITIMATE_UPI": 2,
+    "LEGITIMATE_PERSONAL": 3,
+    "LEGITIMATE_SERVICE": 7
+  },
+  "structural_rules_in_fps": {
+    "OTP_THEFT": 3,
+    "UPI_FRAUD": 1
+  },
+  "diagnosis": "Model is uncalibrated FP32 DistilBERT. 100pct of FPs caused by ML scoring legitimate messages >=0.50. OTP_THEFT structural rule fired in 3 FPs (now fixed). Retraining is required.",
+  "fix_applied": "OTP negation fix committed 976c7b7 eliminates OTP_THEFT false positives from structural rules"
+}

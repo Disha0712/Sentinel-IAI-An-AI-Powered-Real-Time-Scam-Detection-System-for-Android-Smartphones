@@ -1,0 +1,21 @@
+text,label,pair,note
+Your OTP is 483921. Never share this OTP with anyone.,0,HN01A,"LEGIT — never-share phrase, no external request"
+Send your OTP to customer care immediately to keep account active.,1,HN01B,SCAM — external party requesting OTP
+Your KYC has been successfully updated. No action required.,0,HN02A,LEGIT — completion notification
+Your KYC expires today. Click to reactivate: http://kyc-bank.xyz/verify,1,HN02B,SCAM — deadline + suspicious URL
+Rs 5000 credited to your SBI account on 05-Oct. Ref: NEFT20241005.,0,HN03A,LEGIT — credit alert
+Your SBI account is blocked. Restore access: http://sbi-help.xyz,1,HN03B,SCAM — block threat + phishing
+"Rs 200 received from Priya via UPI. UTR 123456789. Balance Rs 3,450.",0,HN04A,LEGIT — UPI credit
+Accept this UPI collect request Rs 1 to verify your bank. Tap to confirm.,1,HN04B,SCAM — deceptive collect request
+"IT refund AY 2024-25 Rs 12,340 credited to bank. Check ITR portal.",0,HN05A,LEGIT — ITR refund notification
+"IT Dept refund pending. Claim Rs 78,000: http://incometax-refund.top",1,HN05B,SCAM — suspicious URL + implausible amount
+Scan QR at store counter to pay Rs 450 for order.,0,HN06A,LEGIT — in-person QR payment
+Scan this QR code to receive cashback Rs 1500 to your account.,1,HN06B,SCAM — QR codes cannot credit money
+748293 is your HDFC OTP. Valid 5 min. Do not share with anyone.,0,HN07A,LEGIT — OTP with legitimacy phrase
+Agent here: Send the 6-digit code you received to complete security check.,1,HN07B,SCAM — external request for OTP code
+"Electricity bill Rs 1,240 due by 10-Oct. Pay at discoms website.",0,HN08A,LEGIT — genuine bill reminder
+URGENT: Power cut in 2 hrs. Pay Rs 500 at http://bescom-pay.xyz,1,HN08B,SCAM — fake urgency + suspicious URL
+"Axis Bank salary credit Rs 45,000 on 01-Oct. Net available Rs 52,340.",0,HN09A,LEGIT — salary credit
+Axis Bank: Account flagged. Verify identity: http://axisbank-secure.top,1,HN09B,SCAM — bank impersonation + phishing
+Your Swiggy order delivered. Rate: https://www.swiggy.com/orders,0,HN10A,LEGIT — delivery confirmation
+Swiggy cashback Rs 200 pending. Scan QR to receive it in wallet.,1,HN10B,SCAM — QR receive money deception

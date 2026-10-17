@@ -1,0 +1,35 @@
+{
+  "locked_date": "2026-10-17",
+  "applied_to": "test_final_v1 (77 samples, LOCKED)",
+  "baseline": {
+    "fpr": 0.881,
+    "fpr_ci95": [
+      0.775,
+      0.9737
+    ],
+    "ece": 0.2353,
+    "ece_ci95": [
+      0.1772,
+      0.307
+    ],
+    "recall": 1.0,
+    "recall_ci95": [
+      1.0,
+      1.0
+    ]
+  },
+  "gates": {
+    "gate_1_fpr_max": 0.725,
+    "gate_2_ece_max": 0.1372,
+    "gate_3_recall_min": 0.9143,
+    "gate_4_hn_all": 20
+  },
+  "rationale": {
+    "gate_1": "FPR < CI_lower-0.05 = 0.7750-0.05 = 0.725. Must beat baseline lower CI by 5pp.",
+    "gate_2": "ECE < CI_lower-0.04 = 0.1772-0.04 = 0.1372. Must beat baseline lower CI by 0.04.",
+    "gate_3": "Recall >= 0.9143 (32/35 scam caught). Allows 3 FN — calibrated model will have some FNs.",
+    "gate_4": "All 20 hard-negative pairs pass (10 LEGIT must score below threshold, 10 SCAM above)."
+  },
+  "no_post_hoc_changes": true,
+  "decision_rule": "ALL 4 gates must PASS for new model to ship. If ANY fail: keep old model."
+}

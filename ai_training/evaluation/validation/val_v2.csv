@@ -1,0 +1,23 @@
+text,label,group,category,lang,synthetic
+OTP 738294 for Swiggy order confirmation. This OTP should not be shared.,0,lotp10,LEGIT_OTP,en,True
+Your OTP is 928471 for Ola ride. Do not share with anyone. Valid 5 min.,0,lotp11,LEGIT_OTP,en,True
+Doctor appointment confirmed for 10-Oct 11am. Bring previous reports.,0,lper3,LEGIT_PERSONAL,en,True
+Aapko KBC mein select kiya gaya. Rs 10 lakh jeete hain. Abhi call karo 9876543210.,1,prize3,PRIZE_FRAUD,hi,True
+Online data entry work. Rs 1500 daily. No experience needed. WhatsApp 8800001234.,1,job4,FAKE_JOB,en,True
+Your Paytm OTP is 592847. Valid for 2 minutes. Do not share with anyone.,0,lotp3,LEGIT_OTP,en,True
+Scan QR below to get Rs 1000 cashback credited to wallet now!,1,qr2,QR_SCAM,en,True
+Your UPI OTP is 634871. Ye OTP kisi ke saath share na karein.,0,lotp7,LEGIT_OTP,hinglish,True
+"Get instant personal loan Rs 5 lakh. No documents, no CIBIL. Apply: bit.ly/loan5L",1,loan1,LOAN_SCAM,en,True
+Urgent: UPI ID linked to fraud. Call 8800001111 to unblock. Your balance is at risk.,1,upi7,UPI_FRAUD,en,True
+Amazon: Return #405-9876543 approved. Refund in 5-7 days.,0,lsup3,LEGIT_SUPPORT,en,True
+Your account will be suspended. Call us and share the OTP immediately.,1,otp3,OTP_THEFT,en,True
+"BHIM: Rs 350 sent to 9876543210@paytm successfully. Available balance Rs 1,200.",0,lupi4,LEGIT_UPI,en,True
+"LIC insurance premium Rs 12,000 due. Pay at LIC website by 15-Oct.",0,lurg2,LEGIT_URGENT,en,True
+Your SBI KYC expires today. Update now or account blocked: http://sbi-kyc-verify.xyz,1,kyc1,KYC_SCAM,en,True
+"ICICI: EMI Rs 3,247 for loan a/c XX1234 deducted. Balance Rs 67,890.",0,lbank3,LEGIT_BANK,en,True
+"Yes Bank: Fixed deposit matured. Rs 50,000 credited to a/c on 10-Oct.",0,lbank9,LEGIT_BANK,en,True
+IRCTC: Ticket PNR 4123456789 confirmed. Journey 10-Oct NDLS to MAS.,0,lgovt4,LEGIT_GOVT,en,True
+Kotak Bank: ATM withdrawal Rs 5000 on 10-Oct at Delhi ATM. If not done call 18002090000.,0,lbank7,LEGIT_BANK,en,True
+"Congratulations! Won Rs 5,00,000 in Jio Lucky Draw. Claim: http://jio-prize.xyz",1,prize1,PRIZE_FRAUD,en,True
+Aapka OTP hamare executive ko share karo nahi toh account band ho jayega.,1,otp4,OTP_THEFT,hi,True
+"PhonePe: Rs 1,200 sent to Sharma Medical. UTR: 431298765432.",0,lupi3,LEGIT_UPI,en,True

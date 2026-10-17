@@ -1,0 +1,21 @@
+text,label,category,group
+WhatsApp OTP share karo agent ko. Aapka account verify ho jayega.,1,OTP_THEFT,tv2_s1
+Your Aadhaar card is used in a crime. Call RBI officer 9876543210 to clear your name.,1,GOVT_IMPERSONATION,tv2_s2
+Congratulations selected for MSME govt scheme Rs 1 lakh. Apply: http://msme-scheme.xyz,1,GOVT_IMPERSONATION,tv2_s3
+Courier parcel seized at airport. Pay Rs 350 customs: http://dhl-customs.top,1,DELIVERY_SCAM,tv2_s4
+Loan Rs 2 lakh approved. Pay Rs 500 insurance upfront to activate. Call 8800001111.,1,LOAN_SCAM,tv2_s5
+Earn Bitcoin from home. No experience needed. Join WhatsApp group now.,1,FAKE_JOB,tv2_s6
+"HDFC credit card bill Rs 45,000 overdue. Pay to avoid legal action: http://hdfc-pay.xyz",1,BANK_PHISHING,tv2_s7
+You won Rs 1 crore PM lottery. Pay Rs 2000 processing fee. Call 9876543210.,1,PRIZE_FRAUD,tv2_s8
+Scan QR to get Amazon refund of Rs 3000 for cancelled order.,1,QR_SCAM,tv2_s9
+Your PhonePe KYC incomplete. Account will freeze. Update: http://phonepe-kyc.ml,1,KYC_SCAM,tv2_s10
+Your Jio recharge of Rs 299 done. Validity 28 days. Data 1.5GB/day.,0,LEGIT_SERVICE,tv2_l1
+BSNL: Your plan renewed. Monthly rental adjusted. For queries call 1503.,0,LEGIT_SERVICE,tv2_l2
+Your OTP for ration card portal is 847392. Do not share with anyone. Valid 10 min.,0,LEGIT_OTP,tv2_l3
+"Canara Bank: Fixed deposit Rs 1,00,000 matured today. Amount credited.",0,LEGIT_BANK,tv2_l4
+HDFC: Your account statement ready. View at https://hdfcbank.com,0,LEGIT_BANK,tv2_l5
+"Ola: Your ride is on the way. Driver Ramesh Kumar, KA04AB1234, 4 min away.",0,LEGIT_SERVICE,tv2_l6
+Naukri.com: New jobs matching your profile in Bangalore. Check: https://www.naukri.com,0,LEGIT_JOB,tv2_l7
+"Your Zerodha portfolio: Total value Rs 2,43,500. Monthly P&L: +Rs 12,300.",0,LEGIT_FINANCE,tv2_l8
+"EPF: Rs 1,800 credited to your PF account for month of September. Balance Rs 45,000.",0,LEGIT_GOVT,tv2_l9
+Your boAt earphones warranty registered. Support: https://www.boat-lifestyle.com,0,LEGIT_SERVICE,tv2_l10

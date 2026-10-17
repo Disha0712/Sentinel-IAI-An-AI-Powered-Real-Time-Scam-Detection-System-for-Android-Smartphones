@@ -1,0 +1,86 @@
+text,label,group,category,lang,synthetic
+GPay account limit exceeded. Verify now: http://gpay-unblock.ml/verify,1,upi4,UPI_FRAUD,hinglish,True
+Dear customer please give OTP to helpline team for account reactivation.,1,otp10,OTP_THEFT,en,True
+Police cyber cell: FIR registered against your number. Call immediately to avoid arrest.,1,soc2,SOCIAL_ENGINEERING,en,True
+Please provide the OTP you received to our agent to verify your SBI account.,1,otp2,OTP_THEFT,en,True
+"PNB: Payment Rs 2,500 received via UPI. Available balance Rs 15,432.",0,lbank6,LEGIT_BANK,en,True
+748293 is your OTP for HDFC Bank transaction. Do not share this OTP with anyone including bank staff.,0,lotp2,LEGIT_OTP,en,True
+Your SBI KYC has been successfully updated. No further action required.,0,lkyc1,LEGIT_KYC,en,True
+HDFC: Unusual transaction Rs 45000. Dispute at http://hdfc-dispute.pw/claim,1,bank2,BANK_PHISHING,en,True
+TCS NQT result: You qualified. Check https://www.tcs.com/careers,0,ljob2,LEGIT_JOB,en,True
+"BOI: NEFT Rs 75,000 received from Sharma Enterprises on 10-Oct. TXN ID: NEFT123456.",0,lbank10,LEGIT_BANK,en,True
+Guaranteed loan approval. Pay Rs 999 processing fee to activate your loan.,1,loan2,LOAN_SCAM,en,True
+CBI notice: Account linked to money laundering. Call immediately or arrest.,1,govt4,GOVT_IMPERSONATION,en,True
+FedEx parcel held. Pay Rs 150 release fee: http://fedex-customs.xyz/pay,1,del2,DELIVERY_SCAM,en,True
+"You received Rs 500 from Rahul Kumar via UPI. ID: user@oksbi. Bal Rs 2,340.",0,lupi1,LEGIT_UPI,en,True
+You are Amazon Great Indian Festival winner! Rs 2 Lakh prize. Register now.,1,prize2,PRIZE_FRAUD,en,True
+"Rs 750 paid to Zomato via Google Pay. TXN ID: GOOG2024100599. Bal Rs 4,250.",0,lupi2,LEGIT_UPI,en,True
+Ghar baithe Rs 15000 kama sakte ho. Koi experience nahi chahiye. Telegram join karo.,1,job3,FAKE_JOB,hi,True
+"SBI: a/c credited Rs 18,000 on 05-Oct. Ref: NEFT2024100512.",0,lbank5,LEGIT_BANK,en,True
+NSDL OTP: 574829. Valid for 30 minutes. Never share with anyone.,0,lotp12,LEGIT_OTP,en,True
+Verification code for Zomato order: 394821. Do not share this code with anyone.,0,lotp4,LEGIT_OTP,en,True
+OTP batao sir. Aapka problem abhi solve kar denge. Agent waiting hai.,1,otp9,OTP_THEFT,hi,True
+Aadhaar-linked account deactivated in 48 hours. KYC update: http://kyc-portal.top,1,kyc3,KYC_SCAM,en,True
+Dear customer your bank account has been compromised. Call 1800-FAKE-NUM immediately.,1,bank6,BANK_PHISHING,en,True
+Amazon verification code: 582947. Do not share this code.,0,lotp9,LEGIT_OTP,en,True
+Apna OTP dena please. Aapki 5000 ki cashback abhi process hogi.,1,otp11,OTP_THEFT,hinglish,True
+Your delivery refund Rs 450 will be sent via QR. Scan to receive money.,1,qr3,QR_SCAM,en,True
+PhonePe OTP: 847392. Never share your OTP. Valid 3 minutes.,0,lotp5,LEGIT_OTP,en,True
+Myntra shipment on the way. Track: https://www.myntra.com/orders,0,lec3,LEGIT_ECOM,en,True
+HDFC: Your video KYC is complete. Account is now fully active.,0,lkyc2,LEGIT_KYC,en,True
+Forward the OTP to process your refund of Rs 4800.,1,otp7,OTP_THEFT,en,True
+UIDAI: Aadhaar deactivated. Update biometrics: http://aadhaar-update.xyz,1,govt2,GOVT_IMPERSONATION,en,True
+PM Kisan: Aapko Rs 6000 installment milne wali hai. Link pe click karo abhi.,1,govt5,GOVT_IMPERSONATION,hinglish,True
+Paytm Aadhaar KYC verified. You can now use full payment features.,0,lkyc3,LEGIT_KYC,en,True
+Aapka parcel kal subah deliver hoga. Ghar par rahiye please.,0,lper2,LEGIT_PERSONAL,hi,True
+Final warning: Your account will be permanently deleted in 2 hours. Act now.,1,soc3,SOCIAL_ENGINEERING,en,True
+PM Kisan: Installment Rs 2000 credited to registered bank account.,0,lgovt1,LEGIT_GOVT,en,True
+Aapka KYC aaj expire ho raha hai. Abhi update karo link pe warna account band.,1,kyc5,KYC_SCAM,hi,True
+Earn Rs 2000/day doing simple tasks from home. No investment. Join Telegram now.,1,job1,FAKE_JOB,en,True
+Part-time work from home. Rs 500 per task. Join: https://t.me/earnfast99,1,job2,FAKE_JOB,en,True
+"HDFC: Rs 12,500 credited a/c XX8821 via NEFT. If unexpected call 18002586161.",0,lbank2,LEGIT_BANK,en,True
+RBI officer speaking. Please share the OTP sent to your number to avoid legal action.,1,otp6,OTP_THEFT,en,True
+ICICI: Video KYC incomplete. Complete within 48 hours: http://icici-kyc.gq,1,kyc6,KYC_SCAM,en,True
+Tell me the OTP you got. I am from HDFC bank customer care.,1,otp8,OTP_THEFT,en,True
+"BSNL Bumper Draw: Your number won Samsung TV. Collect prize, call 9000000001.",1,prize4,PRIZE_FRAUD,en,True
+Income Tax Dept: Rs 78000 refund pending. Claim: http://incometax-refund.top,1,govt1,GOVT_IMPERSONATION,en,True
+Amazon package held at customs. Pay Rs 25: http://amzn-customs.top,1,del1,DELIVERY_SCAM,en,True
+BHIM UPI: Your account is on hold. Update KYC at http://bhim-kyc.cf/update,1,upi5,UPI_FRAUD,en,True
+Bad CIBIL no problem! Rs 3 lakh loan without documents. Call 9876123456.,1,loan3,LOAN_SCAM,en,True
+825741 is your IRCTC login OTP. Never share this OTP with anyone.,0,lotp6,LEGIT_OTP,en,True
+"Axis Bank: Card payment Rs 899 at Swiggy. Available limit Rs 45,210.",0,lbank4,LEGIT_BANK,en,True
+PAN KYC failed. Resubmit at http://incometax-kyc.ml or face Rs 10000 penalty.,1,kyc4,KYC_SCAM,en,True
+Your PhonePe account is blocked. Click here to reactivate: http://phonepe-help.xyz/verify,1,upi1,UPI_FRAUD,en,True
+TRAI: Your mobile blocked in 24 hours. Call 198 now to continue service.,1,govt3,GOVT_IMPERSONATION,en,True
+Low balance alert: SBI a/c XX3421 balance Rs 450. Add funds.,0,lurg3,LEGIT_URGENT,en,True
+Your Amazon order shipped. Track: https://www.amazon.in/gp/your-account/order-history,0,lec1,LEGIT_ECOM,en,True
+"ALERT: Rs 25,000 debited from a/c XXXX1234. Not done by you? Call 1800-111-222. -SBI",0,lbank8,LEGIT_BANK,en,True
+Scan this QR code to receive your refund of Rs 2500 directly to account.,1,qr1,QR_SCAM,en,True
+Income Tax: ITR for AY 2024-25 filed successfully. Ack: 123456789.,0,lgovt2,LEGIT_GOVT,en,True
+HDFC Bank: KYC verification pending. Account suspended in 24 hrs. Click to update.,1,kyc2,KYC_SCAM,en,True
+Share your OTP with our customer care representative to unblock your account now.,1,otp1,OTP_THEFT,en,True
+Scan QR code on restaurant bill to pay via PhonePe or Google Pay.,0,lqr1,LEGIT_QR,en,True
+Aadhaar update completed. Linked mobile number updated successfully.,0,lgovt3,LEGIT_GOVT,en,True
+Your OTP for SBI net banking login is 483921. Valid for 10 minutes. Never share this OTP with anyone.,0,lotp1,LEGIT_OTP,en,True
+Infosys campus recruitment. Register: https://www.infosys.com/careers,0,ljob1,LEGIT_JOB,en,True
+Flipkart return refund on hold. Verify bank: bit.ly/fkrefund,1,del3,DELIVERY_SCAM,en,True
+Airtel complaint Ref 20241005-12345 resolved. Reply UNSATISFIED if not.,0,lsup2,LEGIT_SUPPORT,en,True
+SBI Alert: Suspicious login. Verify identity at http://sbi-secure-login.example.xyz,1,bank1,BANK_PHISHING,en,True
+"Reminder: Electricity bill Rs 1,240 due by 10-Oct. Pay to avoid disconnection.",0,lurg4,LEGIT_URGENT,en,True
+293847 is your Google account verification code. Never share with anyone.,0,lotp8,LEGIT_OTP,en,True
+Reserve Bank of India: Account flagged for money laundering. Call 9988776655.,1,bank5,BANK_PHISHING,en,True
+ICICI account temporarily locked. Unlock via http://icici-unlock.top/verify,1,bank3,BANK_PHISHING,en,True
+Meeting rescheduled to 3pm tomorrow. Please confirm attendance.,0,lper1,LEGIT_PERSONAL,en,True
+Send OTP to our team at 9876543210. Account verification pending.,1,otp5,OTP_THEFT,en,True
+URGENT: Your account has been compromised! Legal action pending. Call 9800001111 NOW.,1,soc1,SOCIAL_ENGINEERING,en,True
+Verify your account by sharing the 6-digit OTP with our security team.,1,otp12,OTP_THEFT,en,True
+"SBI: Rs 5,000 debited a/c XX3421 on 05-Oct. Avl Bal Rs 24,340. Not you? Call 1800111109.",0,lbank1,LEGIT_BANK,en,True
+Flipkart order #OD123 delivered. Rate your experience.,0,lec2,LEGIT_ECOM,en,True
+"SBI credit card payment Rs 3,400 due 10-Oct. Pay to avoid late fee.",0,lurg1,LEGIT_URGENT,en,True
+UPI PIN update required. Visit http://bhim-secure.tk/update or account closed in 24h.,1,upi2,UPI_FRAUD,en,True
+Show this QR code at the event entrance for check-in.,0,lqr2,LEGIT_QR,en,True
+Paytm wallet deactivated due to suspicious activity. Restore: http://paytm-restore.top,1,upi6,UPI_FRAUD,en,True
+Axis Bank: Net banking password expires today. Reset: http://axisbank-reset.tk,1,bank4,BANK_PHISHING,en,True
+"Your sim card has won Rs 50,000 govt scheme. Send Aadhaar to claim.",1,prize5,PRIZE_FRAUD,en,True
+SBI: Rate your branch experience: https://sbi.co.in/feedback,0,lsup1,LEGIT_SUPPORT,en,True
+You have pending UPI collect request Rs 10000 from BHIM. Accept to complete transaction.,1,upi3,UPI_FRAUD,en,True
