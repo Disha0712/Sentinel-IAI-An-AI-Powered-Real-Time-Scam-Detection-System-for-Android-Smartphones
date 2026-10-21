@@ -71,4 +71,27 @@ object NeuroHawkFlags {
         "SHOW_AUTH_STATUS_IN_UI"        to SHOW_AUTH_STATUS_IN_UI,
         "NEW_MODEL_ENABLED"             to NEW_MODEL_ENABLED,
     )
+
+    fun initFromPreferences(context: android.content.Context) {
+        val prefs = context.getSharedPreferences("sentinelx_settings", android.content.Context.MODE_PRIVATE)
+        URL_INTELLIGENCE_ENABLED = prefs.getBoolean("flag_url_intelligence", true) // Default ON for canonical URL intel
+        EVIDENCE_REASONING_ENABLED = prefs.getBoolean("flag_evidence_reasoning", true) // Default ON for evidence layer
+        CORRELATION_ENGINE_ENABLED = prefs.getBoolean("flag_correlation_engine", true) // Default ON for cross-app detection
+        CLOUD_ANALYSIS_OPTED_IN = prefs.getBoolean("flag_cloud_analysis_opted_in", false) // Privacy opt-in default false
+        SHOW_AUTH_STATUS_IN_UI = prefs.getBoolean("flag_show_auth_status", true)
+        NEW_MODEL_ENABLED = prefs.getBoolean("flag_new_model", false)
+    }
+
+    fun saveFlag(context: android.content.Context, key: String, value: Boolean) {
+        val prefs = context.getSharedPreferences("sentinelx_settings", android.content.Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(key, value).apply()
+        when (key) {
+            "flag_url_intelligence" -> URL_INTELLIGENCE_ENABLED = value
+            "flag_evidence_reasoning" -> EVIDENCE_REASONING_ENABLED = value
+            "flag_correlation_engine" -> CORRELATION_ENGINE_ENABLED = value
+            "flag_cloud_analysis_opted_in" -> CLOUD_ANALYSIS_OPTED_IN = value
+            "flag_show_auth_status" -> SHOW_AUTH_STATUS_IN_UI = value
+            "flag_new_model" -> NEW_MODEL_ENABLED = value
+        }
+    }
 }

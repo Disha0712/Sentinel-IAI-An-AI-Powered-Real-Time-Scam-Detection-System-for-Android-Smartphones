@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.minorproject.ui.theme.*
 import com.example.minorproject.viewmodel.AuthViewModel
+import com.example.minorproject.engine.NeuroHawkFlags
 
 @Composable
 fun SettingsScreen(
@@ -286,6 +287,89 @@ fun SettingsScreen(
                 SettingsToggle("Auto-delete history", "Clear logs after 30 days", autoDeleteHistory) {
                     autoDeleteHistory = it; savePref("auto_delete_history", it)
                 }
+            }
+        }
+
+        // NeuroHawk AI Engine & Connectivity Section
+        item {
+            var urlIntel by remember { mutableStateOf(NeuroHawkFlags.URL_INTELLIGENCE_ENABLED) }
+            var correlationEngine by remember { mutableStateOf(NeuroHawkFlags.CORRELATION_ENGINE_ENABLED) }
+            var evidenceReasoning by remember { mutableStateOf(NeuroHawkFlags.EVIDENCE_REASONING_ENABLED) }
+            var cloudOptIn by remember { mutableStateOf(NeuroHawkFlags.CLOUD_ANALYSIS_OPTED_IN) }
+            var cloudUrl by remember { mutableStateOf(prefs.getString("cloud_api_url", "https://api.sentinelx.app") ?: "https://api.sentinelx.app") }
+            var showUrlDialog by remember { mutableStateOf(false) }
+
+            SettingsSection(title = "NeuroHawk AI Engine", icon = Icons.Filled.Memory) {
+                SettingsToggle("URL Intelligence Engine", "Entropy, brand distance & typosquatting detection", urlIntel) {
+                    urlIntel = it
+                    NeuroHawkFlags.saveFlag(context, "flag_url_intelligence", it)
+                }
+                HorizontalDivider(color = DarkCardBorder)
+                SettingsToggle("Cross-App Correlation", "Link multi-stage attacks across SMS, WhatsApp & apps", correlationEngine) {
+                    correlationEngine = it
+                    NeuroHawkFlags.saveFlag(context, "flag_correlation_engine", it)
+                }
+                HorizontalDivider(color = DarkCardBorder)
+                SettingsToggle("3-Layer Evidence Reasoning", "Observed facts, inferred findings & confidence scoring", evidenceReasoning) {
+                    evidenceReasoning = it
+                    NeuroHawkFlags.saveFlag(context, "flag_evidence_reasoning", it)
+                }
+                HorizontalDivider(color = DarkCardBorder)
+                SettingsToggle("Cloud Deep Analysis", "Encrypted secondary ML verification (requires opt-in)", cloudOptIn) {
+                    cloudOptIn = it
+                    NeuroHawkFlags.saveFlag(context, "flag_cloud_analysis_opted_in", it)
+                }
+                HorizontalDivider(color = DarkCardBorder)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Cloud Endpoint", color = TextPrimary, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium)
+                        Text(cloudUrl, color = TextMuted, style = MaterialTheme.typography.bodySmall)
+                    }
+                    TextButton(onClick = { showUrlDialog = true }) {
+                        Text("Edit", color = ShieldGreen)
+                    }
+                }
+            }
+
+            if (showUrlDialog) {
+                var tempUrl by remember { mutableStateOf(cloudUrl) }
+                AlertDialog(
+                    onDismissRequest = { showUrlDialog = false },
+                    title = { Text("Cloud Inference URL", color = TextPrimary) },
+                    text = {
+                        Column {
+                            Text("Configure FastAPI backend URL (e.g. http://10.0.2.2:8000 for local emulator or your server IP):", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedTextField(
+                                value = tempUrl,
+                                onValueChange = { tempUrl = it },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            cloudUrl = tempUrl.trim()
+                            prefs.edit().putString("cloud_api_url", cloudUrl).apply()
+                            showUrlDialog = false
+                        }) {
+                            Text("Save", color = ShieldGreen)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showUrlDialog = false }) {
+                            Text("Cancel", color = TextMuted)
+                        }
+                    },
+                    containerColor = DarkCard
+                )
             }
         }
 

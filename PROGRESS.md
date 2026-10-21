@@ -254,6 +254,7 @@ Source: `ai_training/evaluation/phase2/train_results_20261021_152726.json`
 | Phase 4: CorrelationEngine | ✅ COMPLETE | In-memory rolling store, entity extraction (phone, UPI, amount, domain), cross-app detection. Wired to `SentinelAccessibilityService` |
 | Phase 5: EvidenceReasoningEngine | ✅ COMPLETE | 3-layer architecture (Observed -> Inferred -> Assessment), multi-signal confidence. Wired to `SentinelAccessibilityService` + Auth status in foreground notification |
 | Phase 6: QA & Benchmark Receiver | ✅ COMPLETE | `InferenceBenchmarkReceiver.kt` created, registered in `app/src/debug/AndroidManifest.xml`. Fixed protocol (5 warmup + 50 timed). APK build verified |
+| UI & Backend Real-Time Wiring | ✅ COMPLETE | `ChatViewModel` wired to `UnifiedThreatEngine` + `EvidenceReasoningEngine`; `LinkScannerViewModel` & `QrAnalyzer` wired to `UrlIntelligenceEngine`; `CloudAnalysisClient` supports dynamic FastAPI endpoint & AES key; `SettingsScreen` surfaces live controls & endpoint config |
 | Phase 7: Cleanup catalog | ✅ AUDITED | `CLEANUP_LOG.md` complete. Awaiting user confirmation for bulk removal |
 
 ---

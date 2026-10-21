@@ -11,7 +11,7 @@ object ScamDetectionEngine {
         "share.*code", "send.*code", "verification.*code.*send",
         "tell.*otp", "give.*otp", "otp.*tell", "otp.*give",
         "send.*pin", "share.*pin", "mpin.*share", "share.*mpin",
-        "send.*password", "share.*password", "otp is", "your otp",
+        "send.*password", "share.*password",
         "enter.*otp", "provide.*otp", "forward.*otp"
     )
 
@@ -62,8 +62,20 @@ object ScamDetectionEngine {
     fun analyze(text: String): ScamAnalysis {
         val lowerText = text.lowercase().trim()
 
-        // Check each category with scoring
-        val otpScore = calculatePatternScore(lowerText, otpPatterns, weight = 1.5f)
+        // Check legitimacy phrases vs external requests (OTP Negation logic)
+        val hasLegitimacyPhrase = listOf(
+            "never share", "do not share", "don't share", "not to be shared",
+            "bank never asks", "will never ask", "keep it confidential",
+            "valid for", "valid 5 min", "valid 10 min"
+        ).any { lowerText.contains(it) }
+
+        val hasExternalRequest = listOf(
+            "send to", "forward to", "share with", "our executive", "our team",
+            "customer care", "support team", "agent", "call us", "reply with"
+        ).any { lowerText.contains(it) }
+
+        val rawOtpScore = calculatePatternScore(lowerText, otpPatterns, weight = 1.5f)
+        val otpScore = if (hasLegitimacyPhrase && !hasExternalRequest) 0 else rawOtpScore
         val phishingScore = calculatePatternScore(lowerText, phishingPatterns, weight = 1.3f)
         val socialScore = calculatePatternScore(lowerText, socialEngineeringPatterns, weight = 1.2f)
         val upiScore = calculatePatternScore(lowerText, upiPatterns, weight = 1.4f)

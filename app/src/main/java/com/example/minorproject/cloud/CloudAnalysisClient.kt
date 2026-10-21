@@ -43,6 +43,11 @@ class CloudAnalysisClient(private val context: Context) {
         .writeTimeout(3, TimeUnit.SECONDS)
         .build()
 
+    private fun getBaseUrl(): String {
+        val prefs = context.getSharedPreferences("sentinelx_settings", Context.MODE_PRIVATE)
+        return prefs.getString("cloud_api_url", API_BASE_URL)?.takeIf { it.isNotBlank() } ?: API_BASE_URL
+    }
+
     suspend fun analyzeText(
         messageHash: String,
         onDeviceScore: Float,
@@ -69,7 +74,7 @@ class CloudAnalysisClient(private val context: Context) {
                 }.toString()
 
                 val request = Request.Builder()
-                    .url("$API_BASE_URL/v1/analyze")
+                    .url("${getBaseUrl()}/v1/analyze")
                     .addHeader("Authorization", "Bearer $idToken")
                     .addHeader("Content-Type", "application/json")
                     .post(payload.toRequestBody("application/json".toMediaType()))
@@ -107,7 +112,18 @@ class CloudAnalysisClient(private val context: Context) {
     }
 
     fun encryptText(text: String): String {
-        val key = getOrCreateKey()
+        val prefs = context.getSharedPreferences("sentinelx_settings", Context.MODE_PRIVATE)
+        val customKeyB64 = prefs.getString("cloud_encryption_key", null)
+        val key: SecretKey = if (!customKeyB64.isNullOrBlank()) {
+            try {
+                val keyBytes = Base64.decode(customKeyB64, Base64.DEFAULT)
+                javax.crypto.spec.SecretKeySpec(keyBytes, "AES")
+            } catch (_: Exception) {
+                getOrCreateKey()
+            }
+        } else {
+            getOrCreateKey()
+        }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key)
         val iv = cipher.iv

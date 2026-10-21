@@ -9,15 +9,23 @@ import com.example.minorproject.data.ThreatManager
 import com.example.minorproject.data.model.AlertCategory
 import com.example.minorproject.data.model.ChatMessage
 import com.example.minorproject.data.model.RiskLevel
+import com.example.minorproject.data.model.ScamAnalysis
+import com.example.minorproject.engine.EvidenceReasoningEngine
+import com.example.minorproject.engine.NeuroHawkFlags
+import com.example.minorproject.engine.ThreatInput
+import com.example.minorproject.engine.UnifiedThreatEngine
+import com.example.minorproject.ml.ThreatLevel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * ChatViewModel — powers the AI chat assistant.
- * Delegates ALL text analysis to the production [ScamDetectionEngine]
- * so that chat results match what the accessibility service and
- * background scanner report. Also feeds results into [ThreatManager]
- * so Dashboard/History stay in sync.
+ * Delegates text analysis to the canonical [UnifiedThreatEngine] (DistilBERT ML,
+ * OTP negation rules, URL intelligence, and Evidence Reasoning) so that chat results
+ * perfectly match the real-time background and accessibility scanner.
+ * Feeds results into [ThreatManager] so Dashboard and History stay in sync.
  */
 class ChatViewModel : ViewModel() {
 
@@ -52,15 +60,72 @@ class ChatViewModel : ViewModel() {
         isTyping.value = true
 
         viewModelScope.launch {
-            delay(800) // Simulate analysis time
+            delay(500) // Brief delay for conversational realism
 
-            // ── Use the PRODUCTION ScamDetectionEngine ──
-            val analysis = ScamDetectionEngine.analyze(text)
+            val analysis = withContext(Dispatchers.Default) {
+                try {
+                    val input = ThreatInput(
+                        text = text,
+                        sourceApp = "com.example.minorproject.chat",
+                        sourceContext = "chat_assistant"
+                    )
+                    val threatResult = UnifiedThreatEngine.analyze(input)
+
+                    val riskLvl = when (threatResult.level) {
+                        ThreatLevel.DANGER -> RiskLevel.DANGER
+                        ThreatLevel.WARNING -> if (threatResult.finalScorePct >= 60) RiskLevel.HIGH else RiskLevel.MEDIUM
+                        ThreatLevel.SAFE -> RiskLevel.SAFE
+                    }
+
+                    val category = when {
+                        threatResult.triggeredRules.any { it.contains("OTP") } -> AlertCategory.OTP_SCAM
+                        threatResult.triggeredRules.any { it.contains("UPI") } -> AlertCategory.UPI_FRAUD
+                        threatResult.triggeredRules.any { it.contains("URL") || it.contains("LINK") || it.contains("PHISH") } -> AlertCategory.PHISHING_LINK
+                        threatResult.triggeredRules.any { it.contains("BANK") || it.contains("KYC") } -> AlertCategory.FAKE_BANK_ALERT
+                        threatResult.triggeredRules.any { it.contains("URGENCY") || it.contains("REWARD") } -> AlertCategory.SOCIAL_ENGINEERING
+                        else -> AlertCategory.GENERAL
+                    }
+
+                    val explanation = if (NeuroHawkFlags.EVIDENCE_REASONING_ENABLED) {
+                        val report = EvidenceReasoningEngine.reason(
+                            result = threatResult,
+                            urlIntel = threatResult.urlIntelResult,
+                            inputText = text
+                        )
+                        buildString {
+                            appendLine(report.headline)
+                            if (report.bullets.isNotEmpty()) {
+                                appendLine()
+                                report.bullets.forEach { appendLine("• $it") }
+                            }
+                        }
+                    } else {
+                        if (threatResult.level == ThreatLevel.SAFE) {
+                            "No scam indicators detected. The message appears legitimate."
+                        } else {
+                            "Threat detected with ${threatResult.finalScorePct}% confidence. Triggered rules: ${threatResult.triggeredRules.joinToString(", ")}"
+                        }
+                    }
+
+                    ScamAnalysis(
+                        riskScore = threatResult.finalScorePct,
+                        riskLevel = riskLvl,
+                        category = category,
+                        title = if (threatResult.level == ThreatLevel.SAFE) "Safe Content" else "${category.name.replace('_', ' ')} Detected",
+                        explanation = explanation,
+                        actionAdvice = if (threatResult.level == ThreatLevel.SAFE) "Safe to proceed." else "Do not click links, send money, or share credentials.",
+                        indicators = threatResult.triggeredRules
+                    )
+                } catch (e: Exception) {
+                    // Safe fallback to rule engine if UTE throws
+                    ScamDetectionEngine.analyze(text)
+                }
+            }
+
             isTyping.value = false
 
             // Build a rich explanation from the engine result
             val explanation = buildChatExplanation(analysis)
-
             val categoryLabel = formatCategory(analysis.category)
 
             messages.add(
@@ -77,7 +142,7 @@ class ChatViewModel : ViewModel() {
             ThreatManager.recordScan()
             if (analysis.riskLevel >= RiskLevel.MEDIUM) {
                 ThreatManager.addThreat(
-                    title = "${analysis.title}",
+                    title = analysis.title,
                     description = text.take(120).replace("\n", " ").trim(),
                     riskScore = analysis.riskScore,
                     riskLevel = analysis.riskLevel,

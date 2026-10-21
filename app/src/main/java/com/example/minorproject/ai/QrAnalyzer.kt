@@ -128,14 +128,43 @@ object QrAnalyzer {
 
     private fun analyzeUrlQr(content: String): QrAnalysisResult {
         val urlResult = UrlAnalyzer.analyzeUrl(content)
+        val intel = if (com.example.minorproject.engine.NeuroHawkFlags.URL_INTELLIGENCE_ENABLED) {
+            try {
+                com.example.minorproject.engine.UrlIntelligenceEngine.analyzeText(content, listOf(content))
+            } catch (_: Exception) { null }
+        } else null
+
+        val finalScore = if (intel != null) {
+            maxOf(urlResult.riskScore, (intel.riskScore * 100).toInt())
+        } else {
+            urlResult.riskScore
+        }
+
+        val finalLevel = when {
+            finalScore >= 60 -> RiskLevel.DANGER
+            finalScore >= 40 -> RiskLevel.HIGH
+            finalScore >= 25 -> RiskLevel.MEDIUM
+            finalScore >= 15 -> RiskLevel.LOW
+            else -> RiskLevel.SAFE
+        }
+
+        val signals = (intel?.inferred ?: emptyList()) + (intel?.observed ?: emptyList())
+        val advice = if (signals.isNotEmpty()) {
+            signals.joinToString("; ")
+        } else if (finalScore > 40) {
+            "This link appears suspicious. Do not open it."
+        } else {
+            "Verify the URL before opening."
+        }
+
         return QrAnalysisResult(
             decodedContent = content,
             type = QrType.URL,
-            riskScore = urlResult.riskScore,
-            riskLevel = urlResult.riskLevel,
-            title = "🔗 URL QR Code",
-            description = "This QR opens: ${urlResult.domain}\n${urlResult.recommendation}",
-            actionAdvice = if (urlResult.riskScore > 40) "⚠\uFE0F This link appears suspicious. Do not open it." else "Verify the URL before opening."
+            riskScore = finalScore,
+            riskLevel = finalLevel,
+            title = if (intel?.impersonationSuspected == true) "Fake Brand URL QR" else "URL QR Code",
+            description = "This QR opens: ${urlResult.domain}\n$advice",
+            actionAdvice = advice
         )
     }
 

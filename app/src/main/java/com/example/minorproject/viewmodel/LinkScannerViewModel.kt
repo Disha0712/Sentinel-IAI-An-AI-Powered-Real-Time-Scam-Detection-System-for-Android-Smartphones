@@ -6,10 +6,15 @@ import androidx.lifecycle.viewModelScope
 import com.example.minorproject.ai.UrlAnalyzer
 import com.example.minorproject.data.ThreatManager
 import com.example.minorproject.data.model.AlertCategory
+import com.example.minorproject.data.model.RiskIndicator
 import com.example.minorproject.data.model.RiskLevel
 import com.example.minorproject.data.model.UrlScanResult
+import com.example.minorproject.engine.NeuroHawkFlags
+import com.example.minorproject.engine.UrlIntelligenceEngine
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class LinkScannerViewModel : ViewModel() {
 
@@ -25,8 +30,72 @@ class LinkScannerViewModel : ViewModel() {
         scanResult.value = null
 
         viewModelScope.launch {
-            delay(1500) // Simulate scanning animation
-            val result = UrlAnalyzer.analyzeUrl(url)
+            delay(600) // Brief animation delay
+            val result = withContext(Dispatchers.Default) {
+                val baseResult = UrlAnalyzer.analyzeUrl(url)
+                if (NeuroHawkFlags.URL_INTELLIGENCE_ENABLED) {
+                    try {
+                        val intel = UrlIntelligenceEngine.analyzeText(url, listOf(url))
+                        val indicators = baseResult.indicators.toMutableList()
+                        if (intel.impersonationSuspected) {
+                            indicators.add(
+                                RiskIndicator(
+                                    name = "Brand Impersonation Detected",
+                                    description = "Domain mimics a protected brand without official authorization",
+                                    severity = RiskLevel.DANGER,
+                                    score = 40
+                                )
+                            )
+                        }
+                        if (intel.typosquattingDetected) {
+                            indicators.add(
+                                RiskIndicator(
+                                    name = "Typosquatting Detected",
+                                    description = "Domain employs deceptive character substitution or homoglyphs",
+                                    severity = RiskLevel.HIGH,
+                                    score = 30
+                                )
+                            )
+                        }
+                        for (obs in intel.observed) {
+                            indicators.add(
+                                RiskIndicator(
+                                    name = "URL Signal",
+                                    description = obs,
+                                    severity = if (intel.riskScore > 0.5f) RiskLevel.HIGH else RiskLevel.MEDIUM,
+                                    score = (intel.riskScore * 30).toInt().coerceAtLeast(10)
+                                )
+                            )
+                        }
+
+                        val combinedScore = maxOf(baseResult.riskScore, (intel.riskScore * 100).toInt())
+                        val combinedLevel = when {
+                            combinedScore >= 60 -> RiskLevel.DANGER
+                            combinedScore >= 40 -> RiskLevel.HIGH
+                            combinedScore >= 20 -> RiskLevel.MEDIUM
+                            else -> RiskLevel.LOW
+                        }
+
+                        val recommendation = when {
+                            intel.inferred.isNotEmpty() -> intel.inferred.joinToString("; ")
+                            intel.observed.isNotEmpty() -> intel.observed.joinToString("; ")
+                            else -> baseResult.recommendation
+                        }
+
+                        baseResult.copy(
+                            riskScore = combinedScore,
+                            riskLevel = combinedLevel,
+                            indicators = indicators,
+                            recommendation = recommendation
+                        )
+                    } catch (_: Exception) {
+                        baseResult
+                    }
+                } else {
+                    baseResult
+                }
+            }
+
             scanResult.value = result
             scanHistory.add(0, result)
             isScanning.value = false
