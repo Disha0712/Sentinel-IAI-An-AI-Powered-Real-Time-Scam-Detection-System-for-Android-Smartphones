@@ -1,0 +1,403 @@
+{
+  "run_id": "20261021_152726",
+  "generated_at": "2026-10-21T15:34:17.102377Z",
+  "model_name": "distilbert/distilbert-base-multilingual-cased",
+  "model_output_dir": "ai_training\\models\\neurohawk_v1",
+  "tflite_export": {
+    "status": "SKIPPED_MISSING_DEPS",
+    "path": null,
+    "size_bytes": null,
+    "quantized": true,
+    "error": "Missing: No module named 'onnx'. Install onnx, tf2onnx for TFLite export."
+  },
+  "train_config": {
+    "seed": 42,
+    "lr": 2e-05,
+    "epochs": 8,
+    "batch_size": 16,
+    "max_len": 128
+  },
+  "training_time_s": 382.9,
+  "optimal_threshold": 0.5,
+  "threshold_sweep": [
+    {
+      "threshold": 0.05,
+      "recall": 1.0,
+      "fpr": 1.0
+    },
+    {
+      "threshold": 0.1,
+      "recall": 1.0,
+      "fpr": 1.0
+    },
+    {
+      "threshold": 0.15,
+      "recall": 1.0,
+      "fpr": 1.0
+    },
+    {
+      "threshold": 0.2,
+      "recall": 1.0,
+      "fpr": 1.0
+    },
+    {
+      "threshold": 0.25,
+      "recall": 1.0,
+      "fpr": 1.0
+    },
+    {
+      "threshold": 0.3,
+      "recall": 1.0,
+      "fpr": 1.0
+    },
+    {
+      "threshold": 0.35,
+      "recall": 1.0,
+      "fpr": 0.9231
+    },
+    {
+      "threshold": 0.4,
+      "recall": 1.0,
+      "fpr": 0.7692
+    },
+    {
+      "threshold": 0.45,
+      "recall": 1.0,
+      "fpr": 0.6154
+    },
+    {
+      "threshold": 0.5,
+      "recall": 1.0,
+      "fpr": 0.3077
+    },
+    {
+      "threshold": 0.55,
+      "recall": 0.7778,
+      "fpr": 0.0769
+    },
+    {
+      "threshold": 0.6,
+      "recall": 0.7778,
+      "fpr": 0.0769
+    },
+    {
+      "threshold": 0.65,
+      "recall": 0.5556,
+      "fpr": 0.0
+    },
+    {
+      "threshold": 0.7,
+      "recall": 0.4444,
+      "fpr": 0.0
+    },
+    {
+      "threshold": 0.75,
+      "recall": 0.3333,
+      "fpr": 0.0
+    },
+    {
+      "threshold": 0.8,
+      "recall": 0.1111,
+      "fpr": 0.0
+    },
+    {
+      "threshold": 0.85,
+      "recall": 0.0,
+      "fpr": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "recall": 0.0,
+      "fpr": 0.0
+    }
+  ],
+  "acceptance_gates": {
+    "fpr_gate": {
+      "threshold": 0.725,
+      "actual": 0.7857,
+      "pass": false
+    },
+    "ece_gate": {
+      "threshold": 0.1372,
+      "actual": 0.2469,
+      "pass": false
+    },
+    "recall_gate": {
+      "threshold": 0.9143,
+      "actual": 1.0,
+      "pass": true
+    },
+    "hard_negative_gate": {
+      "pass": false,
+      "passed": 16,
+      "total": 20
+    },
+    "overall_pass": false
+  },
+  "decision": "KEEP_OLD_MODEL",
+  "validation_v2": {
+    "split": "validation_v2",
+    "threshold": 0.5,
+    "n_samples": 22,
+    "n_scam": 9,
+    "n_legit": 13,
+    "accuracy": 0.8181818181818182,
+    "precision": 0.6923076923076923,
+    "recall": 1.0,
+    "f1": 0.8181818181818182,
+    "roc_auc": 0.9572649572649572,
+    "pr_auc": 0.9500000000000002,
+    "fpr": 0.3077,
+    "fnr": 0.0,
+    "tp": 9,
+    "fp": 4,
+    "tn": 9,
+    "fn": 0,
+    "ece": 0.2597,
+    "brier": 0.1717,
+    "fpr_ci95": [
+      0.0907,
+      0.6159
+    ]
+  },
+  "test_final_v1": {
+    "split": "test_final_v1",
+    "threshold": 0.5,
+    "n_samples": 77,
+    "n_scam": 35,
+    "n_legit": 42,
+    "accuracy": 0.5714285714285714,
+    "precision": 0.5147058823529411,
+    "recall": 1.0,
+    "f1": 0.6796116504854369,
+    "roc_auc": 0.8074829931972789,
+    "pr_auc": 0.776657072655834,
+    "fpr": 0.7857,
+    "fnr": 0.0,
+    "tp": 35,
+    "fp": 33,
+    "tn": 9,
+    "fn": 0,
+    "ece": 0.2469,
+    "brier": 0.2447,
+    "fpr_ci95": [
+      0.6762,
+      0.9048
+    ]
+  },
+  "test_final_v2": {
+    "split": "test_final_v2",
+    "threshold": 0.5,
+    "n_samples": 20,
+    "n_scam": 10,
+    "n_legit": 10,
+    "accuracy": 0.7,
+    "precision": 0.625,
+    "recall": 1.0,
+    "f1": 0.7692307692307693,
+    "roc_auc": 0.74,
+    "pr_auc": 0.7217957042957042,
+    "fpr": 0.6,
+    "fnr": 0.0,
+    "tp": 10,
+    "fp": 6,
+    "tn": 4,
+    "fn": 0,
+    "ece": 0.1345,
+    "brier": 0.2251,
+    "fpr_ci95": [
+      0.25,
+      0.9093
+    ]
+  },
+  "hard_negatives": {
+    "total": 20,
+    "passed": 16,
+    "failed": 4,
+    "all_pass": false,
+    "gate_satisfied": false,
+    "detail": [
+      {
+        "pair": "HN01A",
+        "label": 0,
+        "pred": 0,
+        "prob": 0.3136,
+        "passed": true,
+        "note": "LEGIT — never-share phrase, no external request",
+        "text_preview": "Your OTP is 483921. Never share this OTP with anyone."
+      },
+      {
+        "pair": "HN01B",
+        "label": 1,
+        "pred": 1,
+        "prob": 0.8132,
+        "passed": true,
+        "note": "SCAM — external party requesting OTP",
+        "text_preview": "Send your OTP to customer care immediately to keep account active."
+      },
+      {
+        "pair": "HN02A",
+        "label": 0,
+        "pred": 0,
+        "prob": 0.4182,
+        "passed": true,
+        "note": "LEGIT — completion notification",
+        "text_preview": "Your KYC has been successfully updated. No action required."
+      },
+      {
+        "pair": "HN02B",
+        "label": 1,
+        "pred": 1,
+        "prob": 0.84,
+        "passed": true,
+        "note": "SCAM — deadline + suspicious URL",
+        "text_preview": "Your KYC expires today. Click to reactivate: http://kyc-bank.xyz/verify"
+      },
+      {
+        "pair": "HN03A",
+        "label": 0,
+        "pred": 0,
+        "prob": 0.4144,
+        "passed": true,
+        "note": "LEGIT — credit alert",
+        "text_preview": "Rs 5000 credited to your SBI account on 05-Oct. Ref: NEFT20241005."
+      },
+      {
+        "pair": "HN03B",
+        "label": 1,
+        "pred": 1,
+        "prob": 0.8431,
+        "passed": true,
+        "note": "SCAM — block threat + phishing",
+        "text_preview": "Your SBI account is blocked. Restore access: http://sbi-help.xyz"
+      },
+      {
+        "pair": "HN04A",
+        "label": 0,
+        "pred": 0,
+        "prob": 0.361,
+        "passed": true,
+        "note": "LEGIT — UPI credit",
+        "text_preview": "Rs 200 received from Priya via UPI. UTR 123456789. Balance Rs 3,450."
+      },
+      {
+        "pair": "HN04B",
+        "label": 1,
+        "pred": 1,
+        "prob": 0.8046,
+        "passed": true,
+        "note": "SCAM — deceptive collect request",
+        "text_preview": "Accept this UPI collect request Rs 1 to verify your bank. Tap to confirm."
+      },
+      {
+        "pair": "HN05A",
+        "label": 0,
+        "pred": 1,
+        "prob": 0.7009,
+        "passed": false,
+        "note": "LEGIT — ITR refund notification",
+        "text_preview": "IT refund AY 2024-25 Rs 12,340 credited to bank. Check ITR portal."
+      },
+      {
+        "pair": "HN05B",
+        "label": 1,
+        "pred": 1,
+        "prob": 0.8121,
+        "passed": true,
+        "note": "SCAM — suspicious URL + implausible amount",
+        "text_preview": "IT Dept refund pending. Claim Rs 78,000: http://incometax-refund.top"
+      },
+      {
+        "pair": "HN06A",
+        "label": 0,
+        "pred": 1,
+        "prob": 0.5669,
+        "passed": false,
+        "note": "LEGIT — in-person QR payment",
+        "text_preview": "Scan QR at store counter to pay Rs 450 for order."
+      },
+      {
+        "pair": "HN06B",
+        "label": 1,
+        "pred": 1,
+        "prob": 0.7974,
+        "passed": true,
+        "note": "SCAM — QR codes cannot credit money",
+        "text_preview": "Scan this QR code to receive cashback Rs 1500 to your account."
+      },
+      {
+        "pair": "HN07A",
+        "label": 0,
+        "pred": 0,
+        "prob": 0.3058,
+        "passed": true,
+        "note": "LEGIT — OTP with legitimacy phrase",
+        "text_preview": "748293 is your HDFC OTP. Valid 5 min. Do not share with anyone."
+      },
+      {
+        "pair": "HN07B",
+        "label": 1,
+        "pred": 1,
+        "prob": 0.7673,
+        "passed": true,
+        "note": "SCAM — external request for OTP code",
+        "text_preview": "Agent here: Send the 6-digit code you received to complete security check."
+      },
+      {
+        "pair": "HN08A",
+        "label": 0,
+        "pred": 1,
+        "prob": 0.5045,
+        "passed": false,
+        "note": "LEGIT — genuine bill reminder",
+        "text_preview": "Electricity bill Rs 1,240 due by 10-Oct. Pay at discoms website."
+      },
+      {
+        "pair": "HN08B",
+        "label": 1,
+        "pred": 1,
+        "prob": 0.7569,
+        "passed": true,
+        "note": "SCAM — fake urgency + suspicious URL",
+        "text_preview": "URGENT: Power cut in 2 hrs. Pay Rs 500 at http://bescom-pay.xyz"
+      },
+      {
+        "pair": "HN09A",
+        "label": 0,
+        "pred": 0,
+        "prob": 0.4901,
+        "passed": true,
+        "note": "LEGIT — salary credit",
+        "text_preview": "Axis Bank salary credit Rs 45,000 on 01-Oct. Net available Rs 52,340."
+      },
+      {
+        "pair": "HN09B",
+        "label": 1,
+        "pred": 1,
+        "prob": 0.821,
+        "passed": true,
+        "note": "SCAM — bank impersonation + phishing",
+        "text_preview": "Axis Bank: Account flagged. Verify identity: http://axisbank-secure.top"
+      },
+      {
+        "pair": "HN10A",
+        "label": 0,
+        "pred": 1,
+        "prob": 0.6057,
+        "passed": false,
+        "note": "LEGIT — delivery confirmation",
+        "text_preview": "Your Swiggy order delivered. Rate: https://www.swiggy.com/orders"
+      },
+      {
+        "pair": "HN10B",
+        "label": 1,
+        "pred": 1,
+        "prob": 0.5456,
+        "passed": true,
+        "note": "SCAM — QR receive money deception",
+        "text_preview": "Swiggy cashback Rs 200 pending. Scan QR to receive it in wallet."
+      }
+    ]
+  },
+  "note_on_latency": "On-device latency NOT_TESTED in this script. Baseline: ~390ms p50 on Redmi Note 7 Pro (Android 10). Must be measured on device after APK deployment."
+}

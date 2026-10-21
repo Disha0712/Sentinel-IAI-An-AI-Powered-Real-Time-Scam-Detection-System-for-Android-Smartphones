@@ -44,7 +44,9 @@ data class ThreatResult(
     val structuralScore: Float,
     val triggeredRules: List<String>,
     val processingTimeMs: Long,
-    val textHash: String
+    val textHash: String,
+    /** Non-null when NeuroHawkFlags.URL_INTELLIGENCE_ENABLED=true */
+    val urlIntelResult: UrlIntelResult? = null,
 ) {
     val finalScorePct: Int get() = (finalScore * 100).toInt()
 
@@ -711,8 +713,19 @@ object UnifiedThreatEngine {
         val mlResult  = TFLiteInferenceEngine.runInference(tokenized.inputIds, tokenized.attentionMask)
         val mlScore   = mlResult.scamProbability
 
-        // ── Signal 2: URL structure analysis ─────────────────────────────────
-        val urlScore = UrlStructureAnalyzer.compute(input.text, input.urls)
+        // ── Signal 2: URL analysis — canonical engine when flag ON ────────────
+        val urlIntelResult: UrlIntelResult?
+        val urlScore: Float
+        if (NeuroHawkFlags.URL_INTELLIGENCE_ENABLED) {
+            urlIntelResult = UrlIntelligenceEngine.analyzeText(input.text, input.urls)
+            urlScore       = urlIntelResult.riskScore
+            Log.d(TAG, "URL Intel: domain=${urlIntelResult.registeredDomain} " +
+                "imp=${urlIntelResult.impersonationSuspected} typo=${urlIntelResult.typosquattingDetected} " +
+                "score=%.3f".format(urlScore))
+        } else {
+            urlIntelResult = null
+            urlScore       = UrlStructureAnalyzer.compute(input.text, input.urls)
+        }
 
         // ── Signal 3: Behavioral signals ──────────────────────────────────────
         val behaviorScore = BehavioralSignalAnalyzer.compute(input.text)
@@ -769,15 +782,16 @@ object UnifiedThreatEngine {
             "final=${"%.3f".format(rawScore)} level=$level ${elapsed}ms")
 
         return ThreatResult(
-            level           = level,
-            finalScore      = rawScore,
-            mlScore         = mlScore,
-            urlScore        = urlScore,
-            behaviorScore   = behaviorScore,
-            structuralScore = structuralScore,
-            triggeredRules  = triggeredRules,
+            level            = level,
+            finalScore       = rawScore,
+            mlScore          = mlScore,
+            urlScore         = urlScore,
+            behaviorScore    = behaviorScore,
+            structuralScore  = structuralScore,
+            triggeredRules   = triggeredRules,
             processingTimeMs = elapsed,
-            textHash        = textHash
+            textHash         = textHash,
+            urlIntelResult   = urlIntelResult,
         )
     }
 

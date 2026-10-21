@@ -28,6 +28,9 @@ import com.example.minorproject.data.model.RiskLevel
 import com.example.minorproject.engine.MessageType
 import com.example.minorproject.engine.ThreatInput
 import com.example.minorproject.engine.UnifiedThreatEngine
+import com.example.minorproject.engine.NeuroHawkFlags
+import com.example.minorproject.engine.CorrelationEngine
+import com.example.minorproject.engine.EvidenceReasoningEngine
 import com.example.minorproject.ml.ThreatLevel
 import com.example.minorproject.overlay.SentinelOverlayManager
 import com.example.minorproject.cloud.CloudAnalysisClient
@@ -302,10 +305,14 @@ class SentinelAccessibilityService : AccessibilityService() {
     }
 
     private fun runScanPipeline(pkg: String) {
-        // Check Firebase login
+        // Check Firebase login — Addendum E gate (kept, not removed)
         val user = FirebaseAuth.getInstance().currentUser
         if (user == null) {
             Log.d(TAG, "⚠ No Firebase user logged in, skipping scan")
+            // Surface auth status in notification if flag is ON
+            if (NeuroHawkFlags.SHOW_AUTH_STATUS_IN_UI) {
+                updateForegroundNotificationStatus("Scanning paused — sign in to activate protection")
+            }
             return
         }
 
@@ -391,19 +398,22 @@ class SentinelAccessibilityService : AccessibilityService() {
                     // UPI_FRAUD, KYC_SCAM, etc. — use those FIRST.
                     val localCategory = detectCategoryFromRules(unifiedResult.triggeredRules, text)
 
-                    // ── OPTIONAL: Try cloud for enhancement (non-blocking) ──
-                    var category = localCategory
+                // ── OPTIONAL: Cloud analysis — ONLY when user has explicitly opted in ──
+                // Addendum D: cloud call is gated on opt-in consent flag.
+                // Default: CLOUD_ANALYSIS_OPTED_IN = false.
+                // Keystore-bound encryption means server CANNOT read payload anyway
+                // until the cloud encryption architecture is fixed.
+                var category = localCategory
+                if (NeuroHawkFlags.CLOUD_ANALYSIS_OPTED_IN) {
                     try {
                         val cloudResult = cloudClient.analyzeText(
-                            messageHash = hash,
+                            messageHash   = hash,
                             onDeviceScore = unifiedResult.finalScore,
-                            text = text,
-                            sourceApp = pkg
+                            text          = text,
+                            sourceApp     = pkg
                         )
                         if (cloudResult != null) {
                             val cloudCat = detectCategoryFromCloud(cloudResult.category)
-                            // Only use cloud category if local was GENERAL
-                            // (i.e., local rules didn't identify a specific threat)
                             if (category == AlertCategory.GENERAL && cloudCat != AlertCategory.GENERAL) {
                                 category = cloudCat
                             }
@@ -411,6 +421,32 @@ class SentinelAccessibilityService : AccessibilityService() {
                     } catch (e: Exception) {
                         Log.w(TAG, "Cloud categorization failed (using local): ${e.message}")
                     }
+                } else {
+                    Log.d(TAG, "Cloud analysis skipped — CLOUD_ANALYSIS_OPTED_IN=false (default)")
+                }
+
+                // ── Phase 4: Event correlation (when flag ON) ──────────────────
+                if (NeuroHawkFlags.CORRELATION_ENGINE_ENABLED) {
+                    val incident = CorrelationEngine.process(
+                        result    = unifiedResult,
+                        sourceApp = pkg,
+                        text      = text,
+                        preComputedDomain = unifiedResult.urlIntelResult?.registeredDomain ?: "",
+                    )
+                    if (incident.type != com.example.minorproject.engine.IncidentType.STANDALONE) {
+                        Log.w(TAG, "🔗 INCIDENT: type=${incident.type} apps=${incident.sourceApps} events=${incident.eventCount} score=%.3f".format(incident.combinedRiskScore))
+                    }
+                }
+
+                // ── Phase 5: Evidence reasoning (when flag ON) ─────────────────
+                if (NeuroHawkFlags.EVIDENCE_REASONING_ENABLED && unifiedResult.level != ThreatLevel.SAFE) {
+                    val evidence = EvidenceReasoningEngine.reason(
+                        result   = unifiedResult,
+                        urlIntel = unifiedResult.urlIntelResult,
+                        inputText = text,
+                    )
+                    Log.d(TAG, "Evidence: conf=${evidence.confidence} | ${evidence.headline}")
+                }
 
                     val title = when (category) {
                         AlertCategory.OTP_SCAM           -> "OTP Scam Detected"
@@ -613,7 +649,36 @@ class SentinelAccessibilityService : AccessibilityService() {
         }
     }
 
+    /**
+     * Update the foreground notification text to surface auth/status changes.
+     * Called when Firebase user is null (scan paused) — Addendum E.
+     * Safe to call from any thread.
+     */
+    private fun updateForegroundNotificationStatus(statusText: String) {
+        try {
+            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            val intent = PendingIntent.getActivity(
+                this, 0,
+                Intent(this, MainActivity::class.java),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            val notification = NotificationCompat.Builder(this, "sentinelx_protection")
+                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setContentTitle("Sentinel Protection")
+                .setContentText(statusText)
+                .setOngoing(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setContentIntent(intent)
+                .build()
+            nm.notify(9001, notification)
+            Log.d(TAG, "🔔 Notification updated: $statusText")
+        } catch (e: Exception) {
+            Log.w(TAG, "Notification update failed (non-fatal): ${e.message}")
+        }
+    }
+
     // ─── Lifecycle ──────────────────────────────────────────────────────────
+
 
     override fun onInterrupt() {
         Log.d(TAG, "SentinelAccessibilityService interrupted")

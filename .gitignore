@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+ai_training/models/
