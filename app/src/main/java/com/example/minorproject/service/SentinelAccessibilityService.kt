@@ -305,15 +305,10 @@ class SentinelAccessibilityService : AccessibilityService() {
     }
 
     private fun runScanPipeline(pkg: String) {
-        // Check Firebase login — Addendum E gate (kept, not removed)
+        // Local on-device scan operates without requiring Firebase authentication
         val user = FirebaseAuth.getInstance().currentUser
         if (user == null) {
-            Log.d(TAG, "⚠ No Firebase user logged in, skipping scan")
-            // Surface auth status in notification if flag is ON
-            if (NeuroHawkFlags.SHOW_AUTH_STATUS_IN_UI) {
-                updateForegroundNotificationStatus("Scanning paused — sign in to activate protection")
-            }
-            return
+            Log.d(TAG, "ℹ Local on-device scan running for guest user (cloud features remain gated)")
         }
 
         scanJob = serviceScope.launch {

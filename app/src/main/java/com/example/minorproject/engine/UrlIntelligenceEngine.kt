@@ -340,15 +340,17 @@ object UrlIntelligenceEngine {
 
         // ── Signal 2: Brand impersonation ────────────────────────────────────
         var impersonation = false
-        val normHost = HomoglyphDetector.normalize(host.lowercase())
-        for ((brandKeyword, officialRegistered) in OfficialDomainRegistry.KNOWN_BRANDS) {
-            if (regDomain == officialRegistered) break  // Already verified — not impersonation
-            if (normHost.contains(brandKeyword) && regDomain != officialRegistered) {
-                impersonation = true
-                observed += "Brand name '$brandKeyword' appears in domain '$host' but registered domain '$regDomain' is NOT the official '$officialRegistered'"
-                inferred += "Brand name injection into domain — common impersonation technique"
-                score += 0.45f
-                break
+        if (officialEntry == null) {
+            val normHost = HomoglyphDetector.normalize(host.lowercase())
+            for ((brandKeyword, officialRegistered) in OfficialDomainRegistry.KNOWN_BRANDS) {
+                if (regDomain == officialRegistered) continue
+                if (normHost.contains(brandKeyword)) {
+                    impersonation = true
+                    observed += "Brand name '$brandKeyword' appears in domain '$host' but registered domain '$regDomain' is NOT the official '$officialRegistered'"
+                    inferred += "Brand name injection into domain — common impersonation technique"
+                    score += 0.45f
+                    break
+                }
             }
         }
 

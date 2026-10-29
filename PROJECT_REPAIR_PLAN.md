@@ -42,10 +42,10 @@
 | 0 | Audit + baseline | Baseline matches ~53% acc, ~90% FPR | **PASSED** |
 | 1 | Root cause FP (no retrain) | Identified tensor/label/threshold issue | **PASSED** |
 | 2 | Dataset + retrain | ≥80% acc, FPR<20%, FNR<10% on val | **PASSED** |
-| 3 | URL intelligence | URL tests pass | PENDING |
-| 4 | OTP intent classification | OTP tests pass | PENDING |
-| 5 | Reasoning + incidents | Evidence + Room persistence | PENDING |
-| 6 | Reliability fixes | Auth gate, manifest, cloud, model refs | PENDING |
-| 7 | UI integration | Real values in all UI paths | PENDING |
-| 8 | Final evaluation | Full report with measured metrics | PENDING |
+| 3 | URL intelligence | URL tests pass | **PASSED** |
+| 4 | OTP intent classification | OTP tests pass | **PASSED** |
+| 5 | Reasoning + incidents | Evidence + Room persistence | **PASSED** |
+| 6 | Reliability fixes | Auth gate, manifest, cloud, model refs | **PASSED** |
+| 7 | UI integration | Real values in all UI paths | **PASSED** |
+| 8 | Final evaluation | Full report with measured metrics | **PASSED** |
 

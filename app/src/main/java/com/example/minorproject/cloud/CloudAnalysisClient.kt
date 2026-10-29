@@ -32,7 +32,7 @@ class CloudAnalysisClient(private val context: Context) {
 
     companion object {
         private const val TAG = "CloudClient"
-        private const val API_BASE_URL = "https://api.sentinelx.app"
+        private val API_BASE_URL = com.example.minorproject.BuildConfig.CLOUD_API_URL
         private const val TIMEOUT_MS = 5000L
         private const val KEY_ALIAS = "sentinelx_aes_key"
     }

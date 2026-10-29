@@ -221,7 +221,7 @@ internal object StructuralRuleEngine {
      * Runs all 8 structural rules.  Returns a list of matched rules and
      * a normalized score in [0, 1] (the max score of any matching rule).
      */
-    fun evaluate(text: String, preExtractedUrls: List<String>): Pair<Float, List<RuleMatch>> {
+    fun evaluate(text: String, preExtractedUrls: List<String> = emptyList()): Pair<Float, List<RuleMatch>> {
         val lower = text.lowercase()
         val matched = mutableListOf<RuleMatch>()
 
@@ -262,7 +262,9 @@ internal object StructuralRuleEngine {
             "never share", "do not share", "don't share", "do not disclose",
             "don't disclose", "bank never asks", "never ask for otp",
             "not share", "valid for", "generated for", "one-time",
-            "this otp is", "your otp is", "otp is valid")
+            "this otp is", "your otp is", "otp is valid",
+            "kisi ke sath share na", "kisi ko na bataye", "kisi ko mat bataye",
+            "share na kare", "mat share", "kisi se share na")
 
         // EXTERNAL REQUEST signals — someone else asking YOU to give them the OTP
         val hasExternalRequest = anyOf(lower,
@@ -270,7 +272,9 @@ internal object StructuralRuleEngine {
             "provide your otp", "provide the otp", "give your otp", "give the otp",
             "tell your otp", "tell the otp", "forward your otp", "enter your otp on",
             "enter otp on", "submit your otp", "submit otp", "customer care",
-            "agent", "executive", "our team", "helpline", "support team")
+            "agent", "executive", "our team", "helpline", "support team",
+            "otp bhejiye", "otp bhej", "otp bataiye", "otp send kare",
+            "otp share kare", "turant bhejiye")
 
         // URGENCY signals (genuine time-sensitive language WITHOUT requesting to share)
         val hasUrgency = anyOf(lower, "expire", "expir", "urgent", "turant",
@@ -324,6 +328,12 @@ internal object StructuralRuleEngine {
         val hasResolve = anyOf(lower, "verify", "update", "click", "link", "tap", "resolve",
                                       "reactivate", "confirm", "call", "contact", "customer care")
         val hasCollect = anyOf(lower, "collect request", "request money", "pay now", "accept")
+        val isLegitNotification = anyOf(lower,
+            "credited", "debited", "received", "sent to", "sent from",
+            "recharge", "recharged", "renewed", "done", "successful",
+            "completed", "paid", "plan activated", "kyc is verified")
+        if (isLegitNotification && !hasProblem) return null
+
         return when {
             hasUpi && hasAccount && hasProblem && hasResolve -> RuleMatch("UPI_FRAUD", 0.92f,
                 "UPI fraud: account problem + resolution action — classic UPI scam pattern")

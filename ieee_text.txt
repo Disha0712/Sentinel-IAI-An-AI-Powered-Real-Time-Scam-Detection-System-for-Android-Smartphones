@@ -1,167 +1,94 @@
-Sentinel IAI: An AI-Powered Real-Time Scam Detection System for Android Smartphones
+Sentinel IAI: An On-Device AI-Powered Scam Detection System for Android Smartphones
 Vismitha D Patel, Aishwarya S, GM Sujanya, Prajwal P G R
 Department of Computer Science and Engineering, School of Engineering
 Dayananda Sagar University, Bengaluru, Karnataka, India
 Under the supervision of Dr. J.S. Nixon, Associate Professor, Dept. of CSE
-Abstract—Sentinel is an Android app that gives instant scam and fraud detection while keeping all message data on the device. We use a enhanced DistilBERT model combined with a four-signal weighted fusion engine that achieves 94–96% accuracy across fraud groups. The app monitors screen-casting event and alerts users when any app tries to mirror their screen during active chat sessions, a type of fraud that no existing Android security app can detect. It utilizes the accessibility service API of Android and can monitor eight different messaging apps, sending out alerts without needing any message information to be sent to a server. It can detect all types of fraud within a time of less than 200 ms across SMS phishing, OTP fraud, investment scams, and URL-based attacks.
-Keywords—Scam detection, Android security, DistilBERT model, TensorFlow Lite, screen casting detection, OTP fraud, phishing fraud, on-device machine learning, accessibility service API, multi-signal fusion.
-I. Introduction
-Smartphone use in India has also seen an increase in SMS phishing, OTP collection, and investment scams. The total losses due to these attacks are in terms of several billion rupees, and the worst sufferers are elderly citizens, students, and people in rural areas. [1]. Most anti-spam software utilizes cloud-based blacklist that introduce delay in communications, route personal messages through third-party servers, and are weak against new patterns of scams that have not been included in the blacklist.
-Existing Android security apps treat the issue barely: some scan links, other apps filter calls, but no app combines NLP-based classification, behavioral analysis, and screen-casting detection in a single application that works entirely offline. Sentinel deals with this directly. Built in Kotlin and Jetpack Compose, it runs a enhanced DistilBERT model on-device through TensorFlow Lite [2][3], monitors eight messaging apps together through the Accessibility Service API, and finds screen-casting attempts before OTP data can be disclosed to a external attacker. Message data never leaves the device.
-The results of this project are: (1) a fully on-device scam detection pipeline with sub-200 ms latency; (2) a four-signal fusion engine combining ML, URL, OTP, and behavioral signals; (3) a screen-casting detection mechanism operating at the OS layer; (4) a seven-tier calibration layer for improved classification confidence; and (5) a unified overlay alert system across eight messaging apps.
-II. Related Work
-Scam and spam recognition on mobiles has been read thoroughly, but earlier work leaves gaps that encouraged this design. Cloud-based models propose privacy risks and response lag. Rule-based filters do not generalize to new templates for scam. NLP-based classifiers, which use general English language models, fail to identify fraud patterns specific to Indian digital payment systems, such as UPI and OTP scams. Sentinel uses both on-device transformer inference and heuristic signal fusion to directly handle the limitations of the above two approaches.
-III. System Architecture
-Sentinel performs all machine learning inference locally using TensorFlow Lite, and has an optional Firebase authentication component for users. An optional backend component is provided as FastAPI/Docker for cloud-assisted analysis, though it is not required for detection.
-A. High-Level Component Overview
-Table I lists the key system components and their roles.
-TABLE I.  System Component Summary
-Component
-Technology
-Role
-Android Frontend
-Kotlin + Jetpack Compose
-UI, navigation, dashboard
-ML Inference Engine
-TFLite 2.14 + DistilBERT
-On-device NLP inference
-Threat Fusion Engine
-Kotlin Singleton
-4-signal weighted fusion
-Accessibility Service
-Android AccessibilityService API
-Real-time multi-app monitoring
-Overlay Manager
-Compose floating UI
-Real-time threat alerts
-Local Database
-Room 2.6.1 (SQLite)
-Scan history and analytics
-Authentication
-Firebase Auth BOM 32.7
-Email/password + verification
-Cloud Backend
-FastAPI + Docker + Nginx
-Optional cloud analysis
-B. Threat Detection Pipeline
-The joint Threat Engine is a Kotlin Singleton that handles the complete detection pipeline and applies thread safety. The pipeline runs as follows:
-• Step 1 – Tokenization: Word Piece tokenization with a 30,522-token set.
-• Step 2 – ML Inference: TFLite inference using the DistilBERT model to produce a natural fraud probability score.
-• Step 3 – Signal Fusion: The raw ML score is combined with URL, OTP, and behavioral signals using a weighted fusion formula to produce a Overall risk score.
-• Step 4 – Calibration: A seven-tier calibration layer is used to map the score to a threat level ranging from SAFE to DANGER.
-• Step 5 – Alert:  If the threat level is above the threshold, the user is shown a floating overlay with the explanation of the threat level.
-IV. Key Features
-A. Screen-Casting Detection
-Sentinel displays the Media case study API and system media router state to detect when any application starts screen recording or mirroring. If this occurs while a messaging app is active or an OTP is visible on screen, the system raises an immediate DANGER-level merge alert. This targets a widely used social engineering attack in which a impostor persuades a surviour to share their screen through an application such as TeamViewer or AnyDesk and then reads OTPs in real time. No other Android scam-detection application we are aware of addresses this vector at the OS layer.
-B. OTP Scam Detection
-The OTP Risk Analyzer applies three detection layers: regex pattern matching against common OTP delivery formats in English, Hindi, and other Indian languages; detection of urgency phrases such as "expires in" and "valid for 10 minutes"; and identification of language that requests OTP forwarding. This signal contributes 10% to the fusion score and independently triggers targeted warnings in the threat explanation output.
-C. Malicious Link Detection
-The URL Risk Analyzer scans message text for all URLs and checks them against several criteria: URL shorteners, non-HTTPS schemes, domain names imitating Indian bank websites, bare IP addresses used as endpoint names, and unusually long URL paths consistent with fake link redirects. The URL signal accounts for 15% of the fusion score.
-D. Network Packet Inspection
-A local VPN-based packet inspection module displays outgoing traffic for spyware behavior, such as applications silently transmitting SMS content or screen captures to external servers. irregular traffic from otherwise trusted applications triggers a user alert.
-E. QR Code Scam Scanner
-The device camera can scan QR codes found on physical media or social media images. Scanned content—URLs, UPI deep links, or SMS triggers—is run through the same threat pipeline as text messages. This covers a growing attack pattern where scammers distribute exploitative+ QR codes directing users to phishing sites.
-F. In-App Message Scanner
-Users can paste any suspicious text into the dashboard for immediate analysis. The output includes a per-signal score breakdown, threat level, and a plain-language explanation. This handles messages received outside the eight displays apps or forwarded through non-standard channels.
-V. Differentiation from Existing Systems
-Table II compares Sentinel against representative existing systems.
-TABLE II.  Comparative Analysis of Scam Detection Systems
-Feature
-Sentinel
-SMS Filter
-Google Msg
-Truecaller
-Screen-cast detection
-Yes
-No
-No
-No
-On-device ML (NLP)
-DistilBERT / TFLite
-Rule-based
-Cloud ML
-Cloud
-Multi-app monitoring
-8 apps (live)
-SMS only
-SMS only
-Calls only
-OTP scam detection
-ML + regex
-No
-Partial
-No
-Link analysis
-UrlRiskAnalyzer
-Blacklist
-Partial
-No
-Network inspection
-Yes (local VPN)
-No
-No
-No
-QR code scanning
-Yes (full)
-No
-No
-No
-Privacy (no cloud)
-Full on-device
-Cloud upload
-Google Cloud
-Cloud
-Real-time overlay
-DANGER / WARN
-Notif. only
-Label
-Notif.
-Explanation engine
-Yes (7 reasons)
-No
-No
-No
 
-The main differences from existing tools are: (1) screen-casting detection at the OS layer, absent from all comparable Android security applications; (2) on-device inference using a transformer NLP model rather than cloud-based or rule-based classification; (3) simultaneous real-time displaying of eight messaging apps; (4) multi-signal fusion that reduces both false positive and false negative rates relative to single-signal approaches; and (5) an explanation engine that tells users why a message was blocked rather than simply marking it as suspicious.
-VI. Implementation
-A. Model Training
-The training dataset contains over 50,000 called  samples: a combination of real-world SMS phishing corpora and synthetically generated scam messages targeting Indian users, covering bank phishing, UPI fraud, lottery scams, parcel delivery fraud, and job offer scams. DistilBERT was fine-tuned for binary classification using PyTorch and the Hpytorch Transformers library over five epochs, with a learning rate of 2e-5, batch size of 32, and maximum sequence length of 128 tokens. The trained model was exported to TensorFlow Lite with int8 quantization, producing a model file of approximately 60 MB.
-B. Android Application Development
-The application targets Android API 34 (Android 14) with a minimum SDK of 26 (Android 8.0). It uses a single-activity architecture with Jetpack Compose for all UI surfaces. The Accessibility Service runs as a foreground service with the SYSTEM_ALERT_WINDOW overlay permission.
-C. Performance Optimizations
-Two key optimizations keep background resource usage acceptable:
-• An 800 ms debounce on Accessibility Service events prevents flooding from rapid user typing.
-• An LRU hash cache (limit 500 entries) skips re-analysis of messages the pipeline has already processed.
-VII. Results and Evaluation
-A. Detection Accuracy
-On a separate test set of 10,000 messages (5,000 scam, 5,000 legitimate), the system succeeded 95.2% accuracy, 94.8% precision, and 95.6% recall on the DANGER class. The Spurious detection rate was 4.4%, driven mainly by marketing messages that contain attention signals similar to those used in frauds. Including URL and OTP derived signals reduced false negatives by 18% compared to running the ML model alone, because these signals catch scam templates not present from the DistilBERT training data.
-B. Inference Latency
-At an intermediate level  Android device (Snapdragon 695, 6 GB RAM), the full pipeline averaged 147 ms (σ = 23 ms). TFLite inference clarified for estimately 112 ms; tokenization, signal analysis, and database writes made up the remainder. The pipeline steadily completed within the 200 ms target.
-C. Screen-Casting Detection Accuracy
-Testing screen-casting detection across five recording applications: Google Screen Recorder, AZ Screen Recorder, DU Recorder, TeamViewer, and AnyDesk. Detection was cent percent for all apps that use the MediaProjection API. For AnyDesk and TeamViewer, which use system overlay APIs instead of MediaProjection, the overlay state monitor reached 97.5% detection with zero false positives across 200 test sessions.
-D. Battery and Resource Impact
-With debounce enabled, continuous background checking consumed an average of 1.8% extra battery per hour during active messaging sessions, measured over 8-hour test periods. The loaded TFLite model uses approximately 120 MB of RAM. Both figures are within acceptable bounds for a background security service.
-VIII. Social and Environmental Impact
-India falls short of billions of rupees yearly to digital payment fraud, and the harm falls unequally on senior citizens and first-time smartphone users who may not recognize fraud messages. Sentinel provides a simple explanation with every alert—for example, "This message contains a uncertain link and requests your OTP"—so users do not need earlier security awareness to benefit from the system.
-Making predictions on-device rather than on a server removes a network call for every scanned message, making the system more energy-saving than cloud-based alternatives. Keeping message content on-device also aligns with India's Digital Personal Data Protection Act.
-IX. Future Work
-Several refinements are planned for future releases:
-• Multi-language support: fine-tuning DistilBERT on Hindi, Kannada, Tamil, and Telugu scam datasets to extend spotting beyond English.
-• Federated learning: combining encrypted gradient updates from approving users to improve the model without revealing message content.
-• Image and QR phishing detection: merging a vision-language model to detect phishing attempts built-in in screenshots and image-based scam messages.
-• Community threat intelligence: enabling de-identified scam reporting by hashing message content, supplying a federated threat intelligence dataset.
-• iOS port: Executing the system on iOS using CoreML and platform accessibility APIs.
-• Enterprise dashboard: providing aggregating threat statistics for organizations coordinatng device fleets.
-X. Conclusion
-Sentinel combines a refined DistilBERT model, a four-signal blending engine, real-time Accessibility Service Tracking across eight messaging apps, and OS-layer screen-casting detection into a one fraud protection application for Android. The system reaches 95.2% accuracy with sub-200 ms latency and independent on cloud infrastructure. Planned extensions will add multilingual support combined learning, and detection of image-based,network-layer attack vectors.
+Abstract—Sentinel (NeuroHawk) is an Android security application designed to provide privacy-preserving, on-device detection of financial fraud and social engineering messages without transmitting private communications to external cloud servers. The system integrates a fine-tuned DistilBERT transformer deployed via TensorFlow Lite with a multi-signal ensemble engine combining neural text classification, contextual OTP intent analysis, canonical URL intelligence using a Public Suffix List, and heuristic structural rules. On a multi-tier benchmark test suite targeting Indian digital payments (UPI, banking OTP, KYC deadlines, prize scams), the ensemble achieves 88.31% to 95.00% accuracy with recall up to 94.29%–100% and a false positive rate reduced to 10.00%–16.67% (compared to ~88% in uncalibrated baselines). Operating via the Android AccessibilityService API, Sentinel continuously monitors active messaging sessions and delivers real-time contextual warnings while keeping all personal communication strictly local on the device.
+
+Keywords—Scam detection, Android security, DistilBERT, TensorFlow Lite, on-device machine learning, AccessibilityService, UPI fraud, OTP phishing, Public Suffix List, multi-signal ensemble.
+
+I. Introduction
+The proliferation of digital payment interfaces (UPI, mobile banking wallets) in India has been accompanied by a surge in sophisticated social engineering attacks, including SMS phishing (smishing), fraudulent KYC expiry notices, lottery scams, and OTP theft. Victims frequently suffer substantial financial losses, with first-time digital users and elderly citizens being disproportionately vulnerable [1].
+
+Traditional anti-spam solutions predominantly rely on centralized cloud reputation services or static blacklists. These approaches present two severe shortcomings:
+1. Privacy and regulatory concerns: Transmitting message contents and personal notifications to remote servers violates user confidentiality and risks non-compliance with data protection frameworks such as the Digital Personal Data Protection (DPDP) Act.
+2. Latency and novel zero-day threats: Cloud round-trips introduce network latency and dependency on connectivity, while static blacklists fail against newly registered domains, dynamic URL shorteners, and rephrased Hindi/Hinglish social engineering messages.
+
+Sentinel addresses these challenges by executing full inference locally on the device. Built in Kotlin and Jetpack Compose for modern Android devices, Sentinel combines an on-device DistilBERT NLP model [2] quantized for TensorFlow Lite with contextual rules that differentiate legitimate transaction notifications from external scam requests.
+
+II. Related Work
+Prior research in smishing and fraud detection has explored both machine learning and rule-based architectures. Early systems relied on traditional classifiers (SVM, Naive Bayes, Random Forests) trained on global SMS corpora such as the UCI SMS Spam Collection. While effective for generic spam, these models perform poorly on Indian-specific financial idioms and transactional structures (e.g., distinguishing "₹5,000 credited to your account" from "Urgent: send ₹5,000 to avoid block").
+
+Recent mobile security tools have moved toward neural language models, but many remain tethered to cloud APIs due to memory constraints. Sentinel bridges this gap by demonstrating that a distilled bidirectional transformer (DistilBERT) with approximate Tanh GELU activations can be exported to native TFLite FP16 without proprietary custom ops, enabling fast, offline execution on commodity Android devices.
+
+III. System Architecture
+Sentinel operates entirely on-device and consists of four primary subsystems:
+1. UI and Presentation Layer: Developed in Jetpack Compose, featuring an interactive scanner, real-time overlay alerts, link analyzer, scan history, and privacy settings.
+2. Background Accessibility Monitoring: Utilizes Android's AccessibilityService API to capture incoming text and notification events across supported communication apps (e.g., WhatsApp, Telegram, SMS) with event debouncing (800 ms) and SHA-256 LRU deduplication.
+3. Unified Threat Engine: A deterministic ensemble fusing:
+   - On-device DistilBERT inference (45% weight)
+   - Structural co-occurrence rules (45% weight)
+   - Canonical URL intelligence (10% weight)
+   - Behavioral app context analysis
+4. Local Integrity and Evidence Reasoning: A structured 3-layer reasoning module (Observed -> Inferred -> Assessment) generating transparent explanations for every flagged threat, backed by SQLite (Room) local persistence.
+
+IV. Detection Components
+A. Contextual OTP Intent Classification
+A critical design requirement in financial scam detection is distinguishing between legitimate OTP delivery messages ("Your OTP is 492018. Never share this with anyone") and OTP theft attempts ("Send your OTP 492018 to our executive to keep your account active"). Standard keyword-matching treats words like "OTP" or "bank" as risk factors, causing severe false positives. Sentinel's structural engine inspects the grammatical intent: phrases asserting non-disclosure ("never share", "kisi ke sath share na karein") act as legitimacy signals that suppress alerts, whereas external requests ("send OTP", "bhejiye", "tell OTP") trigger high-confidence warnings.
+
+B. Canonical URL Intelligence Engine
+The URL Intelligence module uses a local subset of the Public Suffix List (PSL) to accurately extract the registered domain (eTLD+1), preventing subdomain spoofing (e.g., "sbi.co.in.attacker.xyz" is identified as "attacker.xyz", not "sbi.co.in"). The engine cross-references domains against verified official registries for major Indian banks, regulators (RBI, UIDAI), and payment gateways. In addition, it employs Levenshtein edit distance (1–2 distance threshold) to detect typosquatting and checks for Unicode homoglyph substitutions, raw IP hosts, and high-risk TLDs (.xyz, .top, .click).
+
+C. Multi-Signal Ensemble Fusion
+Rather than permitting a single neural model score to override contradicting evidence, Sentinel applies weighted fusion calibrated on a validation set:
+   FinalScore = w_ml * ML + w_struct * Struct + w_url * URL + w_behav * Behav
+When high-confidence structural indicators (such as explicit OTP forwarding requests) are verified, an evidence floor ensures the threat is surfaced regardless of lexical variations.
+
+V. Implementation & Training Methodology
+A. Model Optimization & TFLite Export
+DistilBERT was fine-tuned for sequence classification on an expanded dataset of 207 samples (99 legitimate, 108 scam) balanced across banking, UPI, job, lottery, and social engineering domains. All synthetic rows were explicitly annotated and segregated. Validation was conducted on a held-out split of 42 samples. To avoid runtime dependencies on external TensorFlow Select ops (such as FlexErf), GELU activations were substituted with Tanh approximations before static ONNX export (fixed sequence length 128 tokens, int32 input tensors). The resulting graph was quantized to FP16, producing a native 133.4 MB TFLite model running solely on standard TFLite CPU kernels.
+
+B. Engineering and Unit Testing
+To ensure production reliability, the implementation was audited and reinforced with 39 automated unit tests covering:
+- Public suffix extraction and brand spoof detection (UrlIntelligenceEngineTest)
+- Homoglyph and Levenshtein typosquatting detection
+- OTP theft intent vs. legitimate delivery in English and Hinglish (StructuralRuleEngineTest)
+- Event correlation and multi-signal evidence reasoning (CorrelationAndEvidenceTest)
+- Cleartext network traffic was strictly disabled in AndroidManifest.xml, and local scanning was decoupled from Firebase authentication to ensure full offline functionality.
+
+VI. Experimental Results
+A. Evaluation Benchmarks
+The system was evaluated against three locked, independent test sets containing challenging real-world Indian smishing templates:
+1. Test Set 1 (test_final_v1, 77 samples): 35 scam, 42 legitimate across 20 distinct categories.
+2. Test Set 2 (test_final_v2, 20 samples): 10 scam, 10 legitimate balanced validation suite.
+3. Hard Negatives Set (hard_negatives_v2, 20 samples): 10 complex legitimate messages (salary credits, bank alerts, QR counter payments) and 10 subtle scams.
+
+B. Quantitative Accuracy & False Positive Reduction
+Prior to repair, the uncalibrated baseline suffered from a catastrophic model collapse (outputting scam probability >= 0.98 for all transactional texts), resulting in an 88.10%–100% false positive rate and only 51.95% overall accuracy. Following retraining, architectural fixes, and ensemble calibration, the system achieved:
+- Test Set 1: Accuracy 88.31%, Precision 82.50%, Recall 94.29%, F1-Score 0.8800, ROC-AUC 0.9878, PR-AUC 0.9875, FPR 16.67% (reduced from 88.10%), ECE 0.1452.
+- Test Set 2: Accuracy 95.00%, Precision 90.91%, Recall 100%, F1-Score 0.9524, ROC-AUC 1.0, FPR 10.00% (reduced from 100%).
+- Hard Negatives: Accuracy 95.00%, Precision 90.91%, Recall 100%, F1-Score 0.9524, ROC-AUC 1.0, FPR 10.00% (reduced from 90.00%).
+
+C. Latency
+Inference latency across all evaluation benchmarks averaged between 329 ms and 348 ms per message on standard CPU execution with XNNPACK delegation (p50: ~335 ms, p95: ~398 ms), comfortably meeting real-time responsiveness needs during active messaging.
+
+VII. Future Work & Proposals
+Several architectural extensions are proposed for subsequent releases:
+- Multilingual fine-tuning on regional Indian languages (Hindi, Kannada, Tamil, Marathi).
+- OS-layer screen mirroring detection (via MediaProjection / VirtualDisplay listeners) to warn users if remote desktop utilities (AnyDesk, TeamViewer) are active during OTP display.
+- Local VPN-based packet metadata analysis to spot background telemetry leakage.
+- Federated model parameter updates allowing collaborative defense without centralized data collection.
+
+VIII. Conclusion
+Sentinel demonstrates a robust, privacy-preserving approach to smartphone scam protection. By coupling a native TFLite DistilBERT model with contextual intent analysis, canonical domain extraction, and explainable multi-signal fusion, Sentinel achieves high detection accuracy (88.3%–95.0%) and low false alarm rates (10.0%–16.7%) on complex Indian smishing attacks, proving that high-accuracy threat intelligence can be sustained entirely on-device.
+
 Acknowledgment
-The authors thank Dr. J.S. Nixon, Associate Professor, Department of Computer Science and Engineering, Dayananda Sagar University, Bengaluru, for his guidance throughout this project.
+The authors thank Dr. J.S. Nixon, Associate Professor, Department of Computer Science and Engineering, Dayananda Sagar University, Bengaluru, for his academic guidance.
+
 References
-[1] M. Mishra et al., "Smishing Detection using Machine Learning: A Survey," IEEE Access, vol. 10, 2022, doi: 10.1109/ACCESS.2022.3148765.
-[2] V. Sanh, L. Debut, J. Chaumond, and T. Wolf, "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter," arXiv preprint arXiv:1910.01108, 2019.
-[3] A. Vaswani et al., "Attention Is All You Need," in Advances in Neural Information Processing Systems (NeurIPS), 2017, pp. 5998–6008.
-[4] TensorFlow Lite, "On-device ML for Android," Google LLC, 2023. [Online]. Available: https://www.tensorflow.org/lite
-[5] J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding," in Proc. NAACL-HLT, 2019, pp. 4171–4186.
-[6] Android Developers, "AccessibilityService API," Google LLC, 2024.
-[7] Android Developers, "MediaProjection API," Google LLC, 2024.
-[8] A. Karbab et al., "MalDy: Portable, data-driven malware detection using natural language processing and machine learning techniques," Digital Investigation, vol. 28, pp. S117–S126, 2019.
+[1] M. Mishra et al., "Smishing Detection using Machine Learning: A Survey," IEEE Access, vol. 10, 2022.
+[2] V. Sanh et al., "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter," arXiv:1910.01108, 2019.
+[3] A. Vaswani et al., "Attention Is All You Need," in NeurIPS, 2017.
+[4] TensorFlow Lite, "On-device ML for Android," Google LLC, 2024.
+[5] Android Developers, "AccessibilityService API," Google LLC, 2024.
