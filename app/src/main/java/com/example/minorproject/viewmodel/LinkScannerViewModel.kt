@@ -22,6 +22,8 @@ class LinkScannerViewModel : ViewModel() {
     val isScanning = mutableStateOf(false)
     val scanResult = mutableStateOf<UrlScanResult?>(null)
     val scanHistory = mutableListOf<UrlScanResult>()
+    // Exposed for LinkScannerScreen UrlIntelCard display
+    val lastUrlIntelResult = mutableStateOf<com.example.minorproject.engine.UrlIntelResult?>(null)
 
     fun scanUrl(url: String) {
         if (url.isBlank()) return
@@ -82,6 +84,9 @@ class LinkScannerViewModel : ViewModel() {
                             else -> baseResult.recommendation
                         }
 
+                        // Expose intel for UrlIntelCard display in LinkScannerScreen
+                        lastUrlIntelResult.value = intel
+
                         baseResult.copy(
                             riskScore = combinedScore,
                             riskLevel = combinedLevel,
@@ -89,6 +94,7 @@ class LinkScannerViewModel : ViewModel() {
                             recommendation = recommendation
                         )
                     } catch (_: Exception) {
+                        lastUrlIntelResult.value = null
                         baseResult
                     }
                 } else {

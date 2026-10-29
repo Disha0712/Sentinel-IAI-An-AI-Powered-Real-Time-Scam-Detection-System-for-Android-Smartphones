@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
         // Global crash handler — logs instead of silent crash
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            android.util.Log.e("ScamShield", "Uncaught exception on ${thread.name}", throwable)
+            android.util.Log.e("NeuroHawk", "Uncaught exception on ${thread.name}", throwable)
             defaultHandler?.uncaughtException(thread, throwable)
         }
 
@@ -181,14 +181,14 @@ fun SplashScreen(onFinished: () -> Unit) {
             }
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                "ScamShield AI",
+                "NeuroHawk",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary.copy(alpha = alpha.value)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                "Intelligent Scam Protection",
+                "Real-Time Digital Threat Protection",
                 fontSize = 14.sp,
                 color = TextSecondary.copy(alpha = alpha.value)
             )

@@ -246,27 +246,78 @@ def evaluate_structural_rules(text: str) -> tuple:
     rules = []
     max_score = 0.0
 
-    # Rule 1: OTP_THEFT
+    # Rule 1: OTP_THEFT — mirrors Kotlin StructuralRuleEngine.checkOtpTheft()
     otp_words = any(w in lower for w in ["otp", "one time password", "passcode", "mpin", "pin code", "verification code"])
-    action_words = any(w in lower for w in ["share", "send", "forward", "tell", "give", "type", "enter", "bhej", "batao", "bhejiye"])
-    if otp_words and action_words:
-        urgency = any(w in lower for w in ["urgent", "immediately", "turant", "abhi", "jaldi", "now"])
-        score = 0.95 if urgency else 0.88
-        rules.append(("OTP_THEFT", score))
-        max_score = max(max_score, score)
+    if otp_words:
+        # Legitimacy phrases — genuine OTP delivery messages
+        legitimacy = any(w in lower for w in [
+            "never share", "do not share", "don't share", "do not disclose",
+            "don't disclose", "bank never asks", "never ask for otp",
+            "not share", "valid for", "generated for", "one-time",
+            "this otp is", "your otp is", "otp is valid"])
+        # External request — someone asking YOU to give them the OTP
+        external_request = any(w in lower for w in [
+            "share your otp", "share the otp", "send your otp", "send the otp",
+            "provide your otp", "provide the otp", "give your otp", "give the otp",
+            "tell your otp", "tell the otp", "forward your otp", "enter your otp on",
+            "enter otp on", "submit your otp", "submit otp", "customer care",
+            "agent", "executive", "our team", "helpline", "support team"])
+        urgency = any(w in lower for w in ["urgent", "immediately", "turant", "abhi", "jaldi", "now", "expire", "quickly", "hurry"])
+        ambiguous_action = any(w in lower for w in ["enter", "submit", "confirm", "verify", "type", "input"])
 
-    # Rule 2: UPI_FRAUD
+        if external_request and urgency:
+            rules.append(("OTP_THEFT", 0.95))
+            max_score = max(max_score, 0.95)
+        elif external_request:
+            rules.append(("OTP_THEFT", 0.93))
+            max_score = max(max_score, 0.93)
+        elif legitimacy and not external_request:
+            pass  # Legitimate OTP delivery — NOT a theft attempt
+        elif urgency and not legitimacy:
+            rules.append(("OTP_THEFT", 0.72))
+            max_score = max(max_score, 0.72)
+        elif ambiguous_action and not legitimacy:
+            rules.append(("OTP_THEFT", 0.55))
+            max_score = max(max_score, 0.55)
+        # else: OTP alone with no threat context — not flagged
+
+    # Rule 2: UPI_FRAUD — mirrors Kotlin checkUpiFraud()
     upi_apps = any(w in lower for w in ["phonepe", "google pay", "gpay", "paytm", "bhim", "upi"])
-    account_problem = any(w in lower for w in ["block", "suspend", "deactivat", "verify", "update", "band", "kharab"])
-    if upi_apps and account_problem:
-        score = 0.88
-        rules.append(("UPI_FRAUD", score))
-        max_score = max(max_score, score)
+    if upi_apps:
+        has_problem = any(w in lower for w in ["blocked", "suspended", "failed", "hold", "freeze",
+                                                "deactivated", "issue", "pending", "reversed",
+                                                "declined", "unauthorized", "limit exceeded"])
+        has_resolve = any(w in lower for w in ["verify", "update", "click", "link", "tap", "resolve",
+                                                "reactivate", "confirm", "call", "contact", "customer care"])
+        has_collect = any(w in lower for w in ["collect request", "request money", "pay now", "accept"])
+        has_account = any(w in lower for w in ["account", "wallet", "transaction", "transfer", "balance",
+                                                "payment", "money", "amount", "refund", "cashback"])
+        # Legitimacy signals: completed transactions, confirmations
+        is_legit_notification = any(w in lower for w in [
+            "credited", "debited", "received", "sent to", "sent from",
+            "recharge", "recharged", "renewed", "done", "successful",
+            "completed", "paid", "plan activated", "kyc is verified"])
+        if is_legit_notification and not has_problem:
+            pass  # Legitimate UPI notification
+        elif has_problem and has_resolve and has_account:
+            rules.append(("UPI_FRAUD", 0.92))
+            max_score = max(max_score, 0.92)
+        elif has_problem or has_resolve:
+            rules.append(("UPI_FRAUD", 0.90))
+            max_score = max(max_score, 0.90)
+        elif has_collect:
+            rules.append(("UPI_FRAUD", 0.88))
+            max_score = max(max_score, 0.88)
 
-    # Rule 3: KYC_SCAM
+    # Rule 3: KYC_SCAM — mirrors Kotlin checkKycScam()
     kyc_words = any(w in lower for w in ["kyc", "aadhaar", "aadhar", "pan card", "pan link", "ekyc"])
-    deadline = any(w in lower for w in ["within", "before", "deadline", "expire", "suspend", "block", "freeze", "hours", "tomorrow", "today"])
-    if kyc_words and deadline:
+    deadline = any(w in lower for w in ["expire", "expir", "suspend", "block", "deactivate",
+                                         "close", "terminate", "deadline", "last date",
+                                         "24 hour", "48 hour", "today", "freeze"])
+    # Legitimacy: completed KYC
+    kyc_legit = any(w in lower for w in ["kyc is verified", "kyc verified", "kyc complete",
+                                          "kyc updated", "kyc successful", "verified until"])
+    if kyc_words and deadline and not kyc_legit:
         score = 0.88
         rules.append(("KYC_SCAM", score))
         max_score = max(max_score, score)

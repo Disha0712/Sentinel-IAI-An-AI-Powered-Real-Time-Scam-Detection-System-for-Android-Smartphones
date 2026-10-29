@@ -5,7 +5,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val ScamShieldColorScheme = darkColorScheme(
+private val NeuroHawkColorScheme = darkColorScheme(
     primary = ShieldGreen,
     onPrimary = Color.White,
     primaryContainer = ShieldGreenDark,
@@ -33,8 +33,14 @@ fun ScamShieldTheme(
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = ScamShieldColorScheme,
+        colorScheme = NeuroHawkColorScheme,
         typography = Typography,
         content = content
     )
 }
+
+// Alias so any caller using the old function name still compiles
+@Composable
+fun NeuroHawkTheme(
+    content: @Composable () -> Unit
+) = ScamShieldTheme(content = content)

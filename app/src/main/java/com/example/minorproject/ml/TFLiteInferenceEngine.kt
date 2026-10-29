@@ -2,6 +2,7 @@ package com.example.minorproject.ml
 
 import android.content.Context
 import android.content.res.AssetFileDescriptor
+import android.util.Log
 import org.tensorflow.lite.Interpreter
 import java.io.FileInputStream
 import java.nio.MappedByteBuffer
@@ -21,8 +22,15 @@ data class InferenceResult(
 
 object TFLiteInferenceEngine {
 
+    private const val TAG = "TFLiteInferenceEngine"
     private var interpreter: Interpreter? = null
     private val lock = Any()
+
+    // Resolved tensor indices — set during init() by inspecting tensor names.
+    // The model's input ordering is alphabetical (attention_mask=0, input_ids=1)
+    // which does NOT match the positional order callers might assume.
+    private var inputIdsIndex: Int = -1
+    private var attentionMaskIndex: Int = -1
 
     fun init(context: Context) {
         synchronized(lock) {
@@ -31,7 +39,27 @@ object TFLiteInferenceEngine {
                 numThreads = 2
                 useXNNPACK = true
             }
-            interpreter = Interpreter(loadModelFile(context), options)
+            val interp = Interpreter(loadModelFile(context), options)
+            interpreter = interp
+
+            // Resolve input tensor indices by name — never rely on positional order.
+            val inputCount = interp.inputTensorCount
+            for (i in 0 until inputCount) {
+                val name = interp.getInputTensor(i).name().lowercase()
+                when {
+                    "input_id" in name -> inputIdsIndex = i
+                    "attention" in name || "attn" in name -> attentionMaskIndex = i
+                }
+            }
+            // Fallback if name matching fails (shouldn't happen for DistilBERT)
+            if (inputIdsIndex < 0 || attentionMaskIndex < 0) {
+                Log.w(TAG,
+                    "Could not resolve tensor indices by name; falling back to [attn=0,ids=1]")
+                attentionMaskIndex = 0
+                inputIdsIndex = 1
+            }
+            Log.d(TAG,
+                "Model loaded. Tensor indices: input_ids=$inputIdsIndex, attention_mask=$attentionMaskIndex")
         }
     }
 
@@ -56,9 +84,15 @@ object TFLiteInferenceEngine {
 
         val outputs = mapOf(0 to outputTensor)
 
+        // Build input array with correct index positions.
+        // Model tensor names are alphabetical: attention_mask=index 0, input_ids=index 1.
+        val inputs = arrayOfNulls<Any>(2)
+        inputs[inputIdsIndex] = inputIdsTensor
+        inputs[attentionMaskIndex] = attentionMaskTensor
+
         val start = System.currentTimeMillis()
         synchronized(lock) {
-            interp.runForMultipleInputsOutputs(arrayOf(inputIdsTensor, attentionMaskTensor), outputs)
+            interp.runForMultipleInputsOutputs(inputs, outputs)
         }
         val elapsed = System.currentTimeMillis() - start
 
@@ -91,6 +125,8 @@ object TFLiteInferenceEngine {
         synchronized(lock) {
             interpreter?.close()
             interpreter = null
+            inputIdsIndex = -1
+            attentionMaskIndex = -1
         }
     }
 }

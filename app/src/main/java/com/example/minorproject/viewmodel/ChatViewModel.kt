@@ -32,6 +32,12 @@ class ChatViewModel : ViewModel() {
     val messages = mutableStateListOf<ChatMessage>()
     val isTyping = mutableStateOf(false)
 
+    // Structured analysis results for the most recent user message
+    // Used by ChatScreen to render ThreatSummaryCard, EvidenceList, DomainIdentityCard
+    val lastThreatResult = mutableStateOf<com.example.minorproject.engine.ThreatResult?>(null)
+    val lastEvidenceReport = mutableStateOf<com.example.minorproject.engine.EvidenceReport?>(null)
+    val lastUrlIntelResult = mutableStateOf<com.example.minorproject.engine.UrlIntelResult?>(null)
+
     val quickActions = listOf(
         "🔍 Check a message",
         "🔗 Scan a URL",
@@ -44,7 +50,7 @@ class ChatViewModel : ViewModel() {
         // Welcome message
         messages.add(
             ChatMessage(
-                content = "Hi! I'm your ScamShield AI assistant. Paste any suspicious message, URL, or OTP request and I'll analyze it for threats.\n\nYou can also use the quick actions above to get started.",
+                content = "Hi! I'm NeuroHawk, your AI threat analyst. Paste any suspicious message, URL, or OTP request and I'll analyze it for scams, phishing, and domain impersonation.\n\nYou can also use the quick actions above to get started.",
                 isUser = false
             )
         )
@@ -86,17 +92,20 @@ class ChatViewModel : ViewModel() {
                         else -> AlertCategory.GENERAL
                     }
 
-                    val explanation = if (NeuroHawkFlags.EVIDENCE_REASONING_ENABLED) {
-                        val report = EvidenceReasoningEngine.reason(
+                    val evidenceReport = if (NeuroHawkFlags.EVIDENCE_REASONING_ENABLED) {
+                        EvidenceReasoningEngine.reason(
                             result = threatResult,
                             urlIntel = threatResult.urlIntelResult,
                             inputText = text
                         )
+                    } else null
+
+                    val explanation = if (evidenceReport != null) {
                         buildString {
-                            appendLine(report.headline)
-                            if (report.bullets.isNotEmpty()) {
+                            appendLine(evidenceReport.headline)
+                            if (evidenceReport.bullets.isNotEmpty()) {
                                 appendLine()
-                                report.bullets.forEach { appendLine("• $it") }
+                                evidenceReport.bullets.forEach { appendLine("• $it") }
                             }
                         }
                     } else {
@@ -106,6 +115,11 @@ class ChatViewModel : ViewModel() {
                             "Threat detected with ${threatResult.finalScorePct}% confidence. Triggered rules: ${threatResult.triggeredRules.joinToString(", ")}"
                         }
                     }
+
+                    // Expose structured data for UI components
+                    lastThreatResult.value = threatResult
+                    lastEvidenceReport.value = evidenceReport
+                    lastUrlIntelResult.value = threatResult.urlIntelResult
 
                     ScamAnalysis(
                         riskScore = threatResult.finalScorePct,

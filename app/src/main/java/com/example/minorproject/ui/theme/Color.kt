@@ -2,7 +2,7 @@ package com.example.minorproject.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// ScamShield Dark Theme Palette
+// NeuroHawk Dark Theme Palette
 val DarkBackground = Color(0xFF0A0E1A)
 val DarkSurface = Color(0xFF111827)
 val DarkCard = Color(0xFF1A2332)
@@ -37,3 +37,24 @@ val GradientEnd = Color(0xFF14F5C5)
 
 // Status Bar
 val StatusBarColor = Color(0xFF070B14)
+
+// NeuroHawk Extended Status Vocabulary
+val VerifiedTeal = Color(0xFF0D9488)       // VERIFIED_OFFICIAL domain
+val VerifiedTealBg = Color(0x220D9488)
+val UnknownGray = Color(0xFF6B7280)        // UNKNOWN / unverified state
+val UnknownGrayBg = Color(0x226B7280)
+val LimitedBlue = Color(0xFF94A3B8)        // LIMITED_ANALYSIS / no network
+val LimitedBlueBg = Color(0x2294A3B8)
+val SuspiciousAmber = WarningOrange        // alias for SUSPICIOUS state
+val SuspiciousAmberBg = WarningOrangeBg
+val ImpersonationOrange = Color(0xFFEA580C) // POSSIBLE_BRAND_IMPERSONATION
+val ImpersonationOrangeBg = Color(0x33EA580C)
+val PhishingRed = DangerRed               // HIGH_RISK_PHISHING
+val PhishingRedBg = DangerRedBg
+val OtpTheftRed = Color(0xFFDC2626)        // OTP_THEFT specifically
+val OtpTheftRedBg = Color(0x33DC2626)
+
+// Surface elevation tokens for depth
+val SurfaceDepth1 = Color(0xFF141D2E)
+val SurfaceDepth2 = Color(0xFF1A2332)
+val SurfaceDepth3 = Color(0xFF1E2A3D)

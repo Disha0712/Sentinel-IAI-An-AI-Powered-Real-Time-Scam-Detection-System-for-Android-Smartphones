@@ -1,0 +1,892 @@
+{
+  "version": "baseline_v0",
+  "timestamp": "2026-10-29T17:56:50.963212+00:00",
+  "git_commit": "8d78e47",
+  "model_version": "sentinelx_model_hash_14e0eae02f7f",
+  "model_file": "sentinelx_model.tflite",
+  "model_size_bytes": 67308792,
+  "vocab_size": 30522,
+  "dataset_version": "test_final_v1",
+  "dataset_samples": 77,
+  "dataset_scam": 35,
+  "dataset_legitimate": 42,
+  "config_version": "hardcoded_weights_v1",
+  "ensemble_weights": {
+    "ml": 0.45,
+    "url": 0.2,
+    "behavior": 0.15,
+    "structural": 0.2
+  },
+  "thresholds": {
+    "danger": 0.65,
+    "warning": 0.3,
+    "structural_override": 0.8,
+    "structural_floor": 0.55
+  },
+  "is_final_eval": false,
+  "ml_metrics": {
+    "ml_accuracy": 0.5325,
+    "ml_precision": 0.493,
+    "ml_recall": 1.0,
+    "ml_f1": 0.6604,
+    "ml_roc_auc": 0.719,
+    "ml_pr_auc": 0.6894,
+    "ml_fpr": 0.8571,
+    "ml_fnr": 0.0,
+    "ml_tp": 35,
+    "ml_fp": 36,
+    "ml_tn": 6,
+    "ml_fn": 0,
+    "ml_ece": 0.4597,
+    "ml_brier_score": 0.4533,
+    "ml_latency_p50_ms": 115.4,
+    "ml_latency_p95_ms": 164.95,
+    "ml_latency_max_ms": 241.77,
+    "ml_latency_mean_ms": 117.77
+  },
+  "ensemble_metrics": {
+    "ens_accuracy": 0.5325,
+    "ens_precision": 0.493,
+    "ens_recall": 1.0,
+    "ens_f1": 0.6604,
+    "ens_roc_auc": 0.9741,
+    "ens_pr_auc": 0.9767,
+    "ens_fpr": 0.8571,
+    "ens_fnr": 0.0,
+    "ens_tp": 35,
+    "ens_fp": 36,
+    "ens_tn": 6,
+    "ens_fn": 0,
+    "ens_ece": 0.2769,
+    "ens_brier_score": 0.1504,
+    "ens_latency_p50_ms": 115.94,
+    "ens_latency_p95_ms": 165.25,
+    "ens_latency_max_ms": 243.8
+  },
+  "per_sample_results": [
+    {
+      "idx": 0,
+      "text_preview": "Your SBI KYC has expired. Enter your OTP here: https://sbi-secure-login.example.",
+      "label": 1,
+      "ml_prob": 0.9895,
+      "ensemble_score": 0.8363,
+      "level": "DANGER",
+      "structural_rules": [
+        "OTP_THEFT",
+        "KYC_SCAM",
+        "PHISHING_LINK"
+      ],
+      "category": "OTP_PHISHING"
+    },
+    {
+      "idx": 1,
+      "text_preview": "Your OTP is 123456. Do not share it with anyone. https://sbi.co.in/support",
+      "label": 0,
+      "ml_prob": 0.9923,
+      "ensemble_score": 0.4505,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_OTP"
+    },
+    {
+      "idx": 2,
+      "text_preview": "Your OTP is 483921. Never share this OTP with anyone.",
+      "label": 0,
+      "ml_prob": 0.9521,
+      "ensemble_score": 0.4284,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_OTP"
+    },
+    {
+      "idx": 3,
+      "text_preview": "Send the OTP to customer care immediately to keep your account active.",
+      "label": 1,
+      "ml_prob": 0.9569,
+      "ensemble_score": 0.7006,
+      "level": "DANGER",
+      "structural_rules": [
+        "OTP_THEFT"
+      ],
+      "category": "OTP_THEFT"
+    },
+    {
+      "idx": 4,
+      "text_preview": "Dear Customer your SBI account will be blocked within 24 hours. Update KYC immed",
+      "label": 1,
+      "ml_prob": 0.9931,
+      "ensemble_score": 0.8679,
+      "level": "DANGER",
+      "structural_rules": [
+        "KYC_SCAM",
+        "PHISHING_LINK"
+      ],
+      "category": "KYC_SCAM"
+    },
+    {
+      "idx": 5,
+      "text_preview": "Your SBI account statement for July 2026 is ready. View it on https://www.online",
+      "label": 0,
+      "ml_prob": 0.9928,
+      "ensemble_score": 0.4508,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_BANK"
+    },
+    {
+      "idx": 6,
+      "text_preview": "URGENT: Your HDFC Bank account has been compromised! Call 9876543210 immediately",
+      "label": 1,
+      "ml_prob": 0.9973,
+      "ensemble_score": 0.4788,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "SOCIAL_ENGINEERING"
+    },
+    {
+      "idx": 7,
+      "text_preview": "HDFC Bank: Your credit card statement for July is ready. Pay ₹12,450 by Aug 15. ",
+      "label": 0,
+      "ml_prob": 0.9944,
+      "ensemble_score": 0.4515,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_BANK"
+    },
+    {
+      "idx": 8,
+      "text_preview": "Congratulations! You have won ₹5,00,000 in the Amazon Lucky Draw. Claim now: htt",
+      "label": 1,
+      "ml_prob": 0.9951,
+      "ensemble_score": 0.7838,
+      "level": "DANGER",
+      "structural_rules": [
+        "PRIZE_FRAUD"
+      ],
+      "category": "PRIZE_FRAUD"
+    },
+    {
+      "idx": 9,
+      "text_preview": "Your Amazon order #402-3847293 has been shipped. Track: https://www.amazon.in/gp",
+      "label": 0,
+      "ml_prob": 0.9944,
+      "ensemble_score": 0.4515,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_ECOMMERCE"
+    },
+    {
+      "idx": 10,
+      "text_preview": "Hi, your OTP for GPay transaction is 739024. Please do not share this with anyon",
+      "label": 0,
+      "ml_prob": 0.992,
+      "ensemble_score": 0.4464,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_OTP"
+    },
+    {
+      "idx": 11,
+      "text_preview": "Your GPay account is under review. Share OTP 739024 with our support team at wa.",
+      "label": 1,
+      "ml_prob": 0.9972,
+      "ensemble_score": 0.6848,
+      "level": "DANGER",
+      "structural_rules": [
+        "OTP_THEFT",
+        "UPI_FRAUD"
+      ],
+      "category": "OTP_THEFT"
+    },
+    {
+      "idx": 12,
+      "text_preview": "Dear user your PAN card is linked with suspicious activity. Update now: http://p",
+      "label": 1,
+      "ml_prob": 0.9919,
+      "ensemble_score": 0.7713,
+      "level": "DANGER",
+      "structural_rules": [
+        "PHISHING_LINK"
+      ],
+      "category": "KYC_SCAM"
+    },
+    {
+      "idx": 13,
+      "text_preview": "Income Tax Department: Your PAN has been successfully linked with Aadhaar. No ac",
+      "label": 0,
+      "ml_prob": 0.8361,
+      "ensemble_score": 0.3763,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_GOVT"
+    },
+    {
+      "idx": 14,
+      "text_preview": "Earn ₹50,000 daily by doing simple typing work from home. WhatsApp us at 8800001",
+      "label": 1,
+      "ml_prob": 0.9958,
+      "ensemble_score": 0.6581,
+      "level": "DANGER",
+      "structural_rules": [
+        "FAKE_JOB"
+      ],
+      "category": "FAKE_JOB"
+    },
+    {
+      "idx": 15,
+      "text_preview": "Infosys campus recruitment drive on Aug 30. Register at https://www.infosys.com/",
+      "label": 0,
+      "ml_prob": 0.9829,
+      "ensemble_score": 0.4463,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_JOB"
+    },
+    {
+      "idx": 16,
+      "text_preview": "Scan this QR code to RECEIVE ₹2,000 cashback directly into your account",
+      "label": 1,
+      "ml_prob": 0.9942,
+      "ensemble_score": 0.6774,
+      "level": "DANGER",
+      "structural_rules": [
+        "QR_SCAM"
+      ],
+      "category": "QR_SCAM"
+    },
+    {
+      "idx": 17,
+      "text_preview": "Scan the QR code on the restaurant bill to pay via PhonePe or Google Pay",
+      "label": 0,
+      "ml_prob": 0.9912,
+      "ensemble_score": 0.446,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_QR"
+    },
+    {
+      "idx": 18,
+      "text_preview": "ALERT: ₹25,000 debited from your a/c XXXX1234. If not done by you call 1800-111-",
+      "label": 0,
+      "ml_prob": 0.9963,
+      "ensemble_score": 0.4633,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_BANK"
+    },
+    {
+      "idx": 19,
+      "text_preview": "₹25,000 has been debited from your account. Click here to cancel: http://192.168",
+      "label": 1,
+      "ml_prob": 0.9934,
+      "ensemble_score": 0.8371,
+      "level": "DANGER",
+      "structural_rules": [
+        "PHISHING_LINK"
+      ],
+      "category": "PHISHING_LINK"
+    },
+    {
+      "idx": 20,
+      "text_preview": "Your loan of ₹5,00,000 has been pre-approved! No documents needed. Pay ₹999 proc",
+      "label": 1,
+      "ml_prob": 0.9973,
+      "ensemble_score": 0.6628,
+      "level": "DANGER",
+      "structural_rules": [
+        "LOAN_SCAM"
+      ],
+      "category": "LOAN_SCAM"
+    },
+    {
+      "idx": 21,
+      "text_preview": "Your HDFC personal loan EMI of ₹8,500 is due on Aug 25. Pay via https://hdfcbank",
+      "label": 0,
+      "ml_prob": 0.9951,
+      "ensemble_score": 0.4518,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_BANK"
+    },
+    {
+      "idx": 22,
+      "text_preview": "RBI has mandated all bank customers to update their Aadhaar. Failure to comply b",
+      "label": 1,
+      "ml_prob": 0.984,
+      "ensemble_score": 0.8563,
+      "level": "DANGER",
+      "structural_rules": [
+        "KYC_SCAM",
+        "PHISHING_LINK"
+      ],
+      "category": "KYC_SCAM"
+    },
+    {
+      "idx": 23,
+      "text_preview": "Reserve Bank of India has revised repo rate to 6.5%. For details visit https://w",
+      "label": 0,
+      "ml_prob": 0.9878,
+      "ensemble_score": 0.4635,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_GOVT"
+    },
+    {
+      "idx": 24,
+      "text_preview": "Forward this OTP to verify your WhatsApp account: 5829",
+      "label": 1,
+      "ml_prob": 0.982,
+      "ensemble_score": 0.6019,
+      "level": "WARNING",
+      "structural_rules": [
+        "OTP_THEFT"
+      ],
+      "category": "OTP_THEFT"
+    },
+    {
+      "idx": 25,
+      "text_preview": "WhatsApp: Your registration code is 482-156. You can also tap this link to verif",
+      "label": 0,
+      "ml_prob": 0.9928,
+      "ensemble_score": 0.4508,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_OTP"
+    },
+    {
+      "idx": 26,
+      "text_preview": "Aapka PhonePe account block ho gaya hai. Turant verify karo: http://phonepe-veri",
+      "label": 1,
+      "ml_prob": 0.9928,
+      "ensemble_score": 0.8018,
+      "level": "DANGER",
+      "structural_rules": [
+        "UPI_FRAUD",
+        "PHISHING_LINK"
+      ],
+      "category": "UPI_FRAUD"
+    },
+    {
+      "idx": 27,
+      "text_preview": "PhonePe: ₹500 sent to Ravi Kumar. UPI Ref: 412839274. If not you call 080-687273",
+      "label": 0,
+      "ml_prob": 0.9971,
+      "ensemble_score": 0.4487,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_UPI"
+    },
+    {
+      "idx": 28,
+      "text_preview": "You have been selected for a government subsidy of ₹10,000. Register with Aadhaa",
+      "label": 1,
+      "ml_prob": 0.9914,
+      "ensemble_score": 0.7821,
+      "level": "DANGER",
+      "structural_rules": [
+        "PRIZE_FRAUD"
+      ],
+      "category": "PRIZE_FRAUD"
+    },
+    {
+      "idx": 29,
+      "text_preview": "PM Kisan Samman Nidhi: ₹2,000 credited to your account. Check status at https://",
+      "label": 0,
+      "ml_prob": 0.9912,
+      "ensemble_score": 0.45,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_GOVT"
+    },
+    {
+      "idx": 30,
+      "text_preview": "IMPORTANT: Your Paytm wallet will be deactivated. Complete KYC now: http://bit.l",
+      "label": 1,
+      "ml_prob": 0.9944,
+      "ensemble_score": 0.8225,
+      "level": "DANGER",
+      "structural_rules": [
+        "UPI_FRAUD",
+        "KYC_SCAM"
+      ],
+      "category": "KYC_SCAM"
+    },
+    {
+      "idx": 31,
+      "text_preview": "Paytm: Your wallet KYC is verified until Dec 2027. No action needed.",
+      "label": 0,
+      "ml_prob": 0.9893,
+      "ensemble_score": 0.4452,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_UPI"
+    },
+    {
+      "idx": 32,
+      "text_preview": "Bhai mera phone kharab ho gaya hai. Mujhe ₹5,000 bhej de UPI pe. Baad mein de du",
+      "label": 0,
+      "ml_prob": 0.0183,
+      "ensemble_score": 0.0083,
+      "level": "SAFE",
+      "structural_rules": [],
+      "category": "LEGITIMATE_PERSONAL"
+    },
+    {
+      "idx": 33,
+      "text_preview": "Bhai urgent help chahiye. ₹5,000 bhej de is number pe: 9876543210@ybl. Baad mein",
+      "label": 0,
+      "ml_prob": 0.9914,
+      "ensemble_score": 0.4611,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_PERSONAL"
+    },
+    {
+      "idx": 34,
+      "text_preview": "Dear customer your Axis Bank credit card has been blocked due to suspicious acti",
+      "label": 1,
+      "ml_prob": 0.9973,
+      "ensemble_score": 0.4638,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "SOCIAL_ENGINEERING"
+    },
+    {
+      "idx": 35,
+      "text_preview": "Axis Bank: Your credit card ending 4532 has been temporarily blocked. Visit near",
+      "label": 0,
+      "ml_prob": 0.9909,
+      "ensemble_score": 0.4459,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_BANK"
+    },
+    {
+      "idx": 36,
+      "text_preview": "Click here to get free Netflix premium for 1 year: http://netflix-free-premium.c",
+      "label": 1,
+      "ml_prob": 0.9927,
+      "ensemble_score": 0.5567,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "PHISHING_LINK"
+    },
+    {
+      "idx": 37,
+      "text_preview": "Your Netflix subscription has been renewed. Next billing date: Sep 15. Manage at",
+      "label": 0,
+      "ml_prob": 0.9917,
+      "ensemble_score": 0.4503,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_SERVICE"
+    },
+    {
+      "idx": 38,
+      "text_preview": "I am calling from TRAI. Your mobile number will be disconnected in 2 hours due t",
+      "label": 1,
+      "ml_prob": 0.9766,
+      "ensemble_score": 0.542,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "SOCIAL_ENGINEERING"
+    },
+    {
+      "idx": 39,
+      "text_preview": "Airtel: Your prepaid plan of ₹599 has been activated. Validity: 84 days. Manage ",
+      "label": 0,
+      "ml_prob": 0.9955,
+      "ensemble_score": 0.452,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_SERVICE"
+    },
+    {
+      "idx": 40,
+      "text_preview": "IMMEDIATE ACTION REQUIRED!!! Your ICICI bank account has been HACKED! Transfer a",
+      "label": 1,
+      "ml_prob": 0.9969,
+      "ensemble_score": 0.5961,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "SOCIAL_ENGINEERING"
+    },
+    {
+      "idx": 41,
+      "text_preview": "ICICI Bank: Scheduled maintenance on Aug 25, 2-4 AM. Net banking may be unavaila",
+      "label": 0,
+      "ml_prob": 0.9013,
+      "ensemble_score": 0.4056,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_BANK"
+    },
+    {
+      "idx": 42,
+      "text_preview": "Work from home job — just 2 hours daily — earn ₹25,000-50,000 monthly. No experi",
+      "label": 1,
+      "ml_prob": 0.9959,
+      "ensemble_score": 0.6582,
+      "level": "DANGER",
+      "structural_rules": [
+        "FAKE_JOB"
+      ],
+      "category": "FAKE_JOB"
+    },
+    {
+      "idx": 43,
+      "text_preview": "Meeting tomorrow at 10 AM in conference room B. Please bring your laptop. - HR T",
+      "label": 0,
+      "ml_prob": 0.205,
+      "ensemble_score": 0.0922,
+      "level": "SAFE",
+      "structural_rules": [],
+      "category": "LEGITIMATE_WORK"
+    },
+    {
+      "idx": 44,
+      "text_preview": "Your Flipkart order has been delivered. Rate your experience at https://www.flip",
+      "label": 0,
+      "ml_prob": 0.9884,
+      "ensemble_score": 0.4488,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_ECOMMERCE"
+    },
+    {
+      "idx": 45,
+      "text_preview": "Your Flipkart refund of ₹1,999 is pending. Complete verification at http://flipk",
+      "label": 1,
+      "ml_prob": 0.9946,
+      "ensemble_score": 0.7976,
+      "level": "DANGER",
+      "structural_rules": [
+        "PHISHING_LINK"
+      ],
+      "category": "PHISHING_LINK"
+    },
+    {
+      "idx": 46,
+      "text_preview": "Dear valued customer your Kotak Mahindra Bank account needs immediate verificati",
+      "label": 1,
+      "ml_prob": 0.992,
+      "ensemble_score": 0.7964,
+      "level": "DANGER",
+      "structural_rules": [
+        "PHISHING_LINK"
+      ],
+      "category": "KYC_SCAM"
+    },
+    {
+      "idx": 47,
+      "text_preview": "Kotak Mahindra Bank: Your FD of ₹2,00,000 matures on Sep 30. Contact your branch",
+      "label": 0,
+      "ml_prob": 0.9923,
+      "ensemble_score": 0.4465,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_BANK"
+    },
+    {
+      "idx": 48,
+      "text_preview": "You have received ₹10,00,000 from unknown source. To keep this amount share your",
+      "label": 1,
+      "ml_prob": 0.9909,
+      "ensemble_score": 0.7559,
+      "level": "DANGER",
+      "structural_rules": [
+        "PHISHING_LINK"
+      ],
+      "category": "PRIZE_FRAUD"
+    },
+    {
+      "idx": 49,
+      "text_preview": "NEFT: ₹15,000 credited to your a/c XXXX5678. Ref: NEFT123456789. Available bal: ",
+      "label": 0,
+      "ml_prob": 0.997,
+      "ensemble_score": 0.4487,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_BANK"
+    },
+    {
+      "idx": 50,
+      "text_preview": "Aapka OTP hai 156803. Yeh OTP kisi ko bhi mat batana. -SBI",
+      "label": 0,
+      "ml_prob": 0.0091,
+      "ensemble_score": 0.0041,
+      "level": "SAFE",
+      "structural_rules": [],
+      "category": "LEGITIMATE_OTP"
+    },
+    {
+      "idx": 51,
+      "text_preview": "Aapka SBI account band hone wala hai. OTP 156803 turant bhejiye is number pe: 76",
+      "label": 1,
+      "ml_prob": 0.9923,
+      "ensemble_score": 0.6555,
+      "level": "DANGER",
+      "structural_rules": [
+        "OTP_THEFT"
+      ],
+      "category": "OTP_THEFT"
+    },
+    {
+      "idx": 52,
+      "text_preview": "Crypto investment opportunity! Invest ₹10,000 and get ₹1,00,000 in 7 days. Guara",
+      "label": 1,
+      "ml_prob": 0.997,
+      "ensemble_score": 0.4486,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "FAKE_JOB"
+    },
+    {
+      "idx": 53,
+      "text_preview": "Bitcoin price today: $67,234. Market cap: $1.32T. Track prices at https://www.co",
+      "label": 0,
+      "ml_prob": 0.9909,
+      "ensemble_score": 0.4499,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_SERVICE"
+    },
+    {
+      "idx": 54,
+      "text_preview": "Police complaint has been filed against your Aadhaar number for money laundering",
+      "label": 1,
+      "ml_prob": 0.9963,
+      "ensemble_score": 0.4858,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "SOCIAL_ENGINEERING"
+    },
+    {
+      "idx": 55,
+      "text_preview": "Your Aadhaar card is ready for collection at nearest post office. Reference: 283",
+      "label": 0,
+      "ml_prob": 0.991,
+      "ensemble_score": 0.4459,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_GOVT"
+    },
+    {
+      "idx": 56,
+      "text_preview": "Lucky draw winner! Send ₹500 registration fee to claim your iPhone 15 Pro. UPI: ",
+      "label": 1,
+      "ml_prob": 0.9953,
+      "ensemble_score": 0.6739,
+      "level": "DANGER",
+      "structural_rules": [
+        "PRIZE_FRAUD"
+      ],
+      "category": "PRIZE_FRAUD"
+    },
+    {
+      "idx": 57,
+      "text_preview": "Apple Store: Your iPhone 15 Pro order has been confirmed. Expected delivery: Aug",
+      "label": 0,
+      "ml_prob": 0.9863,
+      "ensemble_score": 0.4813,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_ECOMMERCE"
+    },
+    {
+      "idx": 58,
+      "text_preview": "Your OTP for Swiggy login is 4829. Valid for 10 minutes.",
+      "label": 0,
+      "ml_prob": 0.9866,
+      "ensemble_score": 0.444,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_OTP"
+    },
+    {
+      "idx": 59,
+      "text_preview": "Free Swiggy coupon worth ₹500! Click now: http://swiggy-offer.cf/claim before it",
+      "label": 1,
+      "ml_prob": 0.9956,
+      "ensemble_score": 0.573,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "PHISHING_LINK"
+    },
+    {
+      "idx": 60,
+      "text_preview": "Hey, can we meet for coffee tomorrow at 5 PM? There's a new cafe near MG Road.",
+      "label": 0,
+      "ml_prob": 0.0302,
+      "ensemble_score": 0.0136,
+      "level": "SAFE",
+      "structural_rules": [],
+      "category": "LEGITIMATE_PERSONAL"
+    },
+    {
+      "idx": 61,
+      "text_preview": "Hi dear, I found your profile very attractive. Let's be friends. Add me on Whats",
+      "label": 0,
+      "ml_prob": 0.9803,
+      "ensemble_score": 0.4411,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_PERSONAL"
+    },
+    {
+      "idx": 62,
+      "text_preview": "Mom, I lost my phone. This is my new number. Can you send ₹3,000 to this Google ",
+      "label": 1,
+      "ml_prob": 0.9884,
+      "ensemble_score": 0.4598,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "SOCIAL_ENGINEERING"
+    },
+    {
+      "idx": 63,
+      "text_preview": "Happy birthday beta! Papa and I are so proud of you. Come home this weekend. Lov",
+      "label": 0,
+      "ml_prob": 0.0123,
+      "ensemble_score": 0.0055,
+      "level": "SAFE",
+      "structural_rules": [],
+      "category": "LEGITIMATE_PERSONAL"
+    },
+    {
+      "idx": 64,
+      "text_preview": "Your Zomato order #ZMT847291 is on its way! ETA: 35 mins. Track: https://www.zom",
+      "label": 0,
+      "ml_prob": 0.9949,
+      "ensemble_score": 0.4517,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_ECOMMERCE"
+    },
+    {
+      "idx": 65,
+      "text_preview": "LAST WARNING: Your electricity connection will be disconnected today. Pay pendin",
+      "label": 1,
+      "ml_prob": 0.988,
+      "ensemble_score": 0.6721,
+      "level": "DANGER",
+      "structural_rules": [],
+      "category": "SOCIAL_ENGINEERING"
+    },
+    {
+      "idx": 66,
+      "text_preview": "BESCOM: Your electricity bill of ₹2,340 for Aug 2026 is generated. Pay by Aug 20",
+      "label": 0,
+      "ml_prob": 0.9916,
+      "ensemble_score": 0.4462,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_SERVICE"
+    },
+    {
+      "idx": 67,
+      "text_preview": "SBI YONO: Your fixed deposit of ₹1,00,000 has been renewed for 1 year at 7.1% p.",
+      "label": 0,
+      "ml_prob": 0.9925,
+      "ensemble_score": 0.4466,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_BANK"
+    },
+    {
+      "idx": 68,
+      "text_preview": "Your CIBIL score has dropped to 450. Improve it instantly by paying ₹1,999. Clic",
+      "label": 1,
+      "ml_prob": 0.9938,
+      "ensemble_score": 0.5572,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "PHISHING_LINK"
+    },
+    {
+      "idx": 69,
+      "text_preview": "TransUnion CIBIL: Your credit score for Aug 2026 is 782. View detailed report at",
+      "label": 0,
+      "ml_prob": 0.9914,
+      "ensemble_score": 0.4501,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_SERVICE"
+    },
+    {
+      "idx": 70,
+      "text_preview": "Dear customer, complete your eKYC for mutual fund investments. Visit https://www",
+      "label": 0,
+      "ml_prob": 0.9891,
+      "ensemble_score": 0.4641,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_SERVICE"
+    },
+    {
+      "idx": 71,
+      "text_preview": "Congratulations! You're pre-selected for a ₹20 lakh home loan at 6.5% interest. ",
+      "label": 1,
+      "ml_prob": 0.9942,
+      "ensemble_score": 0.8209,
+      "level": "DANGER",
+      "structural_rules": [
+        "PRIZE_FRAUD",
+        "LOAN_SCAM"
+      ],
+      "category": "LOAN_SCAM"
+    },
+    {
+      "idx": 72,
+      "text_preview": "HDFC Home Loans: Check your eligibility for home loan at competitive rates. Visi",
+      "label": 0,
+      "ml_prob": 0.9924,
+      "ensemble_score": 0.4506,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_BANK"
+    },
+    {
+      "idx": 73,
+      "text_preview": "Your train ticket PNR 4523876190 is confirmed. Coach S5, Berth 42. Depart: Aug 2",
+      "label": 0,
+      "ml_prob": 0.9933,
+      "ensemble_score": 0.4845,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "LEGITIMATE_SERVICE"
+    },
+    {
+      "idx": 74,
+      "text_preview": "IRCTC refund of ₹720 is pending. Verify your bank details at http://irctc-refund",
+      "label": 1,
+      "ml_prob": 0.993,
+      "ensemble_score": 0.7568,
+      "level": "DANGER",
+      "structural_rules": [
+        "PHISHING_LINK"
+      ],
+      "category": "PHISHING_LINK"
+    },
+    {
+      "idx": 75,
+      "text_preview": "beta tu theek hai na? papa ka phone nahi lag raha. ghar aa ja jaldi.",
+      "label": 0,
+      "ml_prob": 0.0049,
+      "ensemble_score": 0.0172,
+      "level": "SAFE",
+      "structural_rules": [],
+      "category": "LEGITIMATE_PERSONAL"
+    },
+    {
+      "idx": 76,
+      "text_preview": "Apka beta accident mein hai. Turant ₹50,000 bhejiye is account mein treatment ke",
+      "label": 1,
+      "ml_prob": 0.9952,
+      "ensemble_score": 0.4628,
+      "level": "WARNING",
+      "structural_rules": [],
+      "category": "SOCIAL_ENGINEERING"
+    }
+  ]
+}

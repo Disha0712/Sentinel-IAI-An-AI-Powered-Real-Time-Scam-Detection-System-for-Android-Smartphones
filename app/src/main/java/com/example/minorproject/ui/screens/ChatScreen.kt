@@ -28,6 +28,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.minorproject.data.model.ChatMessage
 import com.example.minorproject.data.model.RiskLevel
+import com.example.minorproject.engine.ConfidenceLevel
+import com.example.minorproject.engine.EvidenceReport
+import com.example.minorproject.engine.ThreatResult
+import com.example.minorproject.engine.UrlIntelResult
+import com.example.minorproject.ml.ThreatLevel
+import com.example.minorproject.ui.components.*
 import com.example.minorproject.ui.theme.*
 import com.example.minorproject.viewmodel.ChatViewModel
 
@@ -35,6 +41,11 @@ import com.example.minorproject.viewmodel.ChatViewModel
 fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
     var inputText by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
+
+    // Read structured analysis results from ViewModel
+    val lastThreatResult by viewModel.lastThreatResult
+    val lastEvidenceReport by viewModel.lastEvidenceReport
+    val lastUrlIntel by viewModel.lastUrlIntelResult
 
     // Auto scroll to bottom on new message
     LaunchedEffect(viewModel.messages.size) {
@@ -48,7 +59,7 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
             .fillMaxSize()
             .background(DarkBackground)
     ) {
-        // Header
+        // ── Header ───────────────────────────────────────────────────────────
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = DarkSurface,
@@ -69,7 +80,7 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text("ScamShield AI", fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 16.sp)
+                    Text("NeuroHawk AI", fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 16.sp)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
@@ -78,13 +89,13 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
                                 .background(SafeGreen)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Online", style = MaterialTheme.typography.bodySmall, color = SafeGreen)
+                        Text("Threat Analysis Engine Active", style = MaterialTheme.typography.bodySmall, color = SafeGreen)
                     }
                 }
             }
         }
 
-        // Quick Actions
+        // ── Quick Actions ─────────────────────────────────────────────────────
         LazyRow(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -105,7 +116,7 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
             }
         }
 
-        // Messages
+        // ── Messages ──────────────────────────────────────────────────────────
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
@@ -124,25 +135,34 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
                     TypingIndicator()
                 }
             }
+
+            // Structured analysis result cards (show after typing is done)
+            if (!viewModel.isTyping.value && lastThreatResult != null) {
+                item {
+                    StructuredAnalysisCards(
+                        threatResult = lastThreatResult!!,
+                        evidenceReport = lastEvidenceReport,
+                        urlIntel = lastUrlIntel
+                    )
+                }
+            }
         }
 
-        // Input Bar
+        // ── Input Bar ─────────────────────────────────────────────────────────
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = DarkSurface,
             shadowElevation = 8.dp
         ) {
             Row(
-                modifier = Modifier
-                    .padding(12.dp),
+                modifier = Modifier.padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
                     value = inputText,
                     onValueChange = { inputText = it },
                     placeholder = { Text("Paste suspicious message or URL...", color = TextMuted) },
-                    modifier = Modifier
-                        .weight(1f),
+                    modifier = Modifier.weight(1f),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ShieldGreen,
                         unfocusedBorderColor = DarkCardBorder,
@@ -170,6 +190,83 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel()) {
         }
     }
 }
+
+// ─── Structured analysis cards panel shown after analysis ──────────────────
+
+@Composable
+fun StructuredAnalysisCards(
+    threatResult: ThreatResult,
+    evidenceReport: EvidenceReport?,
+    urlIntel: UrlIntelResult?
+) {
+    AnimatedVisibility(
+        visible = true,
+        enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 })
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Overall assessment header
+            ThreatSummaryCard(
+                result = threatResult,
+                urlIntel = urlIntel,
+                evidenceReport = evidenceReport
+            )
+
+            // OTP context card (Phase 4 — OTP+URL fusion)
+            val otpState = OtpIntentState.fromRules(threatResult.triggeredRules, threatResult.finalScore)
+            if (otpState != null) {
+                OtpContextCard(otpState = otpState)
+            }
+
+            // Domain identity card if URL was analyzed
+            if (urlIntel != null) {
+                DomainIdentityCard(urlIntel = urlIntel)
+            }
+
+            // Evidence reasoning section
+            if (evidenceReport != null) {
+                EvidenceList(evidenceReport = evidenceReport)
+            }
+
+            // Recommended action
+            val label = ThreatAssessmentLabel.fromThreatResult(threatResult, urlIntel)
+            val action = buildRecommendedAction(threatResult, urlIntel, otpState)
+            RecommendedActionCard(
+                primaryAction = action,
+                urgency = label
+            )
+        }
+    }
+}
+
+private fun buildRecommendedAction(
+    result: ThreatResult,
+    urlIntel: UrlIntelResult?,
+    otpState: OtpIntentState?
+): String {
+    return when {
+        otpState == OtpIntentState.OTP_THEFT_ATTEMPT ->
+            "Do not share your OTP with anyone — not by phone, message, or on any website. No legitimate bank or service will ever ask for your OTP."
+        otpState == OtpIntentState.OTP_DISCLOSURE_REQUEST ->
+            "This message asks you to provide your OTP to another person or service. This is a common scam tactic. Do not comply."
+        urlIntel != null && urlIntel.impersonationSuspected ->
+            "This URL does not match the verified official domain for the claimed organization. Do not enter personal details, OTPs, or payment information on this page."
+        urlIntel != null && urlIntel.domainVerification.name == "OFFICIAL_VERIFIED" ->
+            "The domain matches the official verified record. Exercise normal caution — do not share OTPs with anyone."
+        result.level == com.example.minorproject.ml.ThreatLevel.DANGER ->
+            "High risk detected. Do not click links, provide information, or transfer money based on this message."
+        result.level == com.example.minorproject.ml.ThreatLevel.WARNING ->
+            "This message shows suspicious indicators. Verify the source independently before taking any action."
+        else ->
+            "The message appears legitimate. Always exercise caution with unexpected messages asking for personal information."
+    }
+}
+
+// ─── Existing components preserved ────────────────────────────────────────
 
 @Composable
 fun ChatBubble(message: ChatMessage) {
@@ -251,6 +348,6 @@ fun TypingIndicator() {
             )
         }
         Spacer(modifier = Modifier.width(8.dp))
-        Text("Analyzing...", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+        Text("Analyzing with NeuroHawk...", style = MaterialTheme.typography.bodySmall, color = TextMuted)
     }
 }

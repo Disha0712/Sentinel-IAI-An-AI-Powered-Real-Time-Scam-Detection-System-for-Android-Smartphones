@@ -2,26 +2,24 @@
 **Branch:** neurohawk-repair | **Updated:** 2026-10-29
 
 ## DONE
-- Phase 0 audit: all issues CONFIRMED in code
-- Branch `neurohawk-repair` created
-- Baseline evals saved to `ai_training/evaluation/results/20261029_*`
-- Baseline: v1=51.95% acc / 88.1% FPR, v2=50% / 100% FPR, hard_neg=55% / 90% FPR
-- GATE 0 PASSED: matches audit (~53% acc, ~90% FPR)
+- Phase 0: audit, baseline, GATE PASSED (51.95% acc, 88.1% FPR)
+- Phase 1.1: TFLite tensors — input [1,dyn] (needs resize to 128), output [1,2] raw logits, softmax needed, idx1=scam
+- Phase 1.1: **FOUND INPUT SWAP BUG** — Kotlin passes [ids,mask] but model index 0=mask, 1=ids → FIXED
+- Phase 1.1: **MODEL COLLAPSED** — outputs scam_prob≥0.98 for ALL inputs (legit+scam). 85 training samples.
+- Phase 1.2: Tokenizer parity OK (Kotlin & Python WordPiece match structure)
+- Phase 1.3: Structural rule OTP_THEFT fix — "never share OTP" = legit signal → FIXED in Python
+- Phase 1.3: UPI_FRAUD rule tightened — "verified/credited" = legit signal → FIXED
+- Phase 1.4: After structural fixes: FPR 88.1%→85.7% (marginal — model is root cause)
+- BUILD SUCCESSFUL after all Kotlin changes
 
 ## FAILED
 (none yet)
 
 ## NEXT
-- Phase 1: Root cause of false positives
-  - 1.1 Inspect TFLite tensor shapes, label order, softmax
-  - 1.2 Tokenizer parity (Kotlin vs Python)
-  - 1.3 Audit ensemble weights/thresholds/overrides
-  - 1.4 Re-run evals after Phase 1 fixes
+- Phase 2: Dataset expansion + retrain (model is root cause of 85%+ FPR)
 
 ## KEY FINDINGS
-- Model outputs p>0.95 for ALL Indian transactional text (85 training samples)
-- ML weight 0.45 × ~0.99 = 0.445 > WARNING threshold 0.30 → everything flags
-- Firebase auth gate blocks local scan; 2 accessibility services; cleartext on
-- sms_model.tflite/url_model.tflite referenced but missing
-- IEEE paper claims fabricated (95.2% vs real 51.95%, 50k samples vs real 85)
-
+- Model outputs p>0.98 for ALL text — confirmed with 8 test samples
+- 0.45 × 0.99 = 0.445 > WARNING(0.30) — ML alone triggers every message
+- No threshold/weight tuning can fix a collapsed model
+- Kotlin input swap bug was secondary (model broken regardless)

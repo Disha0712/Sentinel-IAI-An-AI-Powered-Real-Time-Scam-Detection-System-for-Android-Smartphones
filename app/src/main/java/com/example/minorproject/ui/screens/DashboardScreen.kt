@@ -125,7 +125,7 @@ fun DashboardScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            "No threats detected. SentinelX is actively monitoring your apps for scams, phishing, and fraud.",
+                            "No threats detected. NeuroHawk is actively monitoring your apps for scams, phishing, and fraud.",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary,
                             lineHeight = 18.sp
@@ -348,6 +348,7 @@ fun MonitoredAppCard(app: MonitoredApp, modifier: Modifier = Modifier) {
 
 @Composable
 fun ShieldStatusCard(stats: ThreatManager.Stats) {
+    val context = LocalContext.current
     val infiniteTransition = rememberInfiniteTransition(label = "glow")
     val glowAlpha by infiniteTransition.animateFloat(
         initialValue = 0.3f,
@@ -359,11 +360,48 @@ fun ShieldStatusCard(stats: ThreatManager.Stats) {
         label = "glowAlpha"
     )
 
+    // Dynamically read whether the accessibility service is enabled
+    val isServiceEnabled = remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val enabledServices = android.provider.Settings.Secure.getString(
+                context.contentResolver,
+                android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            ) ?: ""
+            isServiceEnabled.value = enabledServices.contains(
+                "com.example.minorproject/com.example.minorproject.service.SentinelAccessibilityService"
+            )
+            kotlinx.coroutines.delay(5000)
+        }
+    }
+    val serviceOn = isServiceEnabled.value
+    val shieldColor = if (serviceOn) ShieldGreen else DangerRed
+    val statusText = if (serviceOn) "Protection Active" else "Monitoring Disabled"
+    val subtitleText = if (serviceOn)
+        "${stats.totalThreatsBlocked} threats analyzed total"
+    else
+        "Tap below to enable in Accessibility Settings"
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(8.dp))
+
+        // Header
+        Text(
+            "NeuroHawk",
+            style = MaterialTheme.typography.displayMedium,
+            fontWeight = FontWeight.Bold,
+            color = TextPrimary
+        )
+        Text(
+            "Real-Time Digital Threat Protection",
+            style = MaterialTheme.typography.bodySmall,
+            color = TextSecondary
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
 
         // Glowing Shield
         Box(
@@ -377,7 +415,7 @@ fun ShieldStatusCard(stats: ThreatManager.Stats) {
                     .background(
                         Brush.radialGradient(
                             colors = listOf(
-                                ShieldGreen.copy(alpha = glowAlpha * 0.3f),
+                                shieldColor.copy(alpha = glowAlpha * 0.3f),
                                 Color.Transparent
                             )
                         )
@@ -390,16 +428,16 @@ fun ShieldStatusCard(stats: ThreatManager.Stats) {
                     .border(
                         width = 2.dp,
                         brush = Brush.linearGradient(
-                            colors = listOf(ShieldGreen.copy(alpha = glowAlpha), TealAccent.copy(alpha = glowAlpha))
+                            colors = listOf(shieldColor.copy(alpha = glowAlpha), TealAccent.copy(alpha = glowAlpha))
                         ),
                         shape = CircleShape
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Filled.VerifiedUser,
-                    contentDescription = "Shield",
-                    tint = ShieldGreen,
+                    imageVector = if (serviceOn) Icons.Filled.VerifiedUser else Icons.Filled.Shield,
+                    contentDescription = if (serviceOn) "Protected" else "Monitoring disabled",
+                    tint = shieldColor,
                     modifier = Modifier.size(48.dp)
                 )
             }
@@ -408,16 +446,16 @@ fun ShieldStatusCard(stats: ThreatManager.Stats) {
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            "Protection Active",
+            statusText,
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
-            color = TextPrimary
+            color = if (serviceOn) TextPrimary else DangerRed
         )
 
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            "${stats.totalThreatsBlocked} threats blocked total",
+            subtitleText,
             style = MaterialTheme.typography.bodyMedium,
             color = TextSecondary
         )
