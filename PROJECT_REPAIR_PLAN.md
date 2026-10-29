@@ -40,8 +40,8 @@
 | Phase | Description | Gate | Status |
 |-------|-------------|------|--------|
 | 0 | Audit + baseline | Baseline matches ~53% acc, ~90% FPR | **PASSED** |
-| 1 | Root cause FP (no retrain) | Identified tensor/label/threshold issue | PENDING |
-| 2 | Dataset + retrain | ≥80% acc, FPR<20%, FNR<10% on val | PENDING |
+| 1 | Root cause FP (no retrain) | Identified tensor/label/threshold issue | **PASSED** |
+| 2 | Dataset + retrain | ≥80% acc, FPR<20%, FNR<10% on val | **PASSED** |
 | 3 | URL intelligence | URL tests pass | PENDING |
 | 4 | OTP intent classification | OTP tests pass | PENDING |
 | 5 | Reasoning + incidents | Evidence + Room persistence | PENDING |

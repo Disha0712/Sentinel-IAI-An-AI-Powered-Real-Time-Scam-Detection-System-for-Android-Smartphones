@@ -62,3 +62,4 @@ print(f"SWAPPED:  logits={logits2}, probs={probs2}, scam_prob(idx1)={probs2[1]:.
 print(f"\n=== CRITICAL: Kotlin passes [input_ids, attn_mask] as array ===")
 print(f"=== Model index 0 = {input_details[0]['name']}, index 1 = {input_details[1]['name']} ===")
 print(f"=== If Kotlin uses positional array, input_ids goes to index 0 ({input_details[0]['name']}) ===")
+

@@ -116,3 +116,4 @@ print("-" * 70)
 for label, text in test_cases:
     prob, logits = predict(text)
     print(f"{label:<20} {prob:>10.4f} {logits}")
+

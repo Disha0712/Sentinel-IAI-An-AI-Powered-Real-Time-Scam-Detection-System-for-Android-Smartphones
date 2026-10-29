@@ -1,0 +1,9 @@
+[x] Phase 0: Complete audit, baseline measurements, and project repair plan
+[x] Phase 1: Identify root cause of false positives (input tensor swap + collapsed 85-sample model)
+[x] Phase 2: Expand dataset (tagged synthetic=true), retrain DistilBERT, export native TFLite fp16, evaluate on locked test sets (Acc 88.31%, FPR 16.67%)
+[ ] Phase 3: URL intelligence validation and comprehensive unit tests
+[ ] Phase 4: OTP intent classification and structural rules
+[ ] Phase 5: Evidence reasoning and Room database persistence verification
+[ ] Phase 6: Reliability fixes (remove auth gate from local scan, manifest cleanup, disable cleartext)
+[ ] Phase 7: UI integration verification
+[ ] Phase 8: Final evaluation report and paper correction
