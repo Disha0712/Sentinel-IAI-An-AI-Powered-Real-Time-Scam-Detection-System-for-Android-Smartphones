@@ -23,6 +23,11 @@ ai_training/models/
 *.log
 *.tmp
 temp_*.txt
+build_log*.txt
+build_output.txt
+build_result*.txt
+compile_errors.txt
+errors.txt
 app/build_err.txt
 .kotlin/errors/
 
