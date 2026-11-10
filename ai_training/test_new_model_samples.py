@@ -40,3 +40,4 @@ for label, text in test_cases:
     exps = np.exp(logits - np.max(logits))
     probs = exps / np.sum(exps)
     print(f"{label:<20} {probs[1]:>10.4f} {logits}")
+

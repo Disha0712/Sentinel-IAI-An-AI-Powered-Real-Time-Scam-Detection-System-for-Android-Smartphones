@@ -13,3 +13,4 @@ with open(out_path, 'wb') as f:
 
 size_mb = os.path.getsize(out_path) / (1024 * 1024)
 print(f"FP16 TFLite model saved: {out_path} ({size_mb:.1f} MB)")
+

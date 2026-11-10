@@ -56,3 +56,4 @@ content = content.replace(old_upi, new_upi, 1)
 with open(path, 'w', encoding='utf-8') as f:
     f.write(content)
 print('Successfully updated UnifiedThreatEngine.kt')
+

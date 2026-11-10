@@ -143,3 +143,4 @@ class UrlIntelligenceEngineTest {
         assertEquals(DomainVerificationState.UNKNOWN, result.domainVerification)
     }
 }
+

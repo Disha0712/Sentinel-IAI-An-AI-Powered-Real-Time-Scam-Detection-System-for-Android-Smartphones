@@ -24,3 +24,4 @@ torch.onnx.export(
     output_names=["logits"],
 )
 print("ONNX exported with int32 successfully!")
+

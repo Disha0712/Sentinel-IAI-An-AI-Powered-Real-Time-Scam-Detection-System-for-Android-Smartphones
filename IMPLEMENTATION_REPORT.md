@@ -117,3 +117,4 @@ Gradle unit test suite execution:
 - **Evaluation Scripts:** `ai_training/evaluation/evaluate.py`
 - **Paper Text:** `ieee_text.txt` (backed up to `ieee_text.txt.orig`)
 - **Git Branch:** `neurohawk-repair`
+
