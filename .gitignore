@@ -18,3 +18,15 @@ local.properties
 __pycache__/
 *.py[cod]
 ai_training/models/
+
+# Log files & temp files
+*.log
+*.tmp
+temp_*.txt
+app/build_err.txt
+.kotlin/errors/
+
+# Backup/orig copies
+*.orig
+*.bak
+*.orig_v1
