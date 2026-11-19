@@ -7,3 +7,4 @@
 [x] Phase 6: Reliability fixes (remove auth gate from local scan, manifest cleanup, disable cleartext, BuildConfig)
 [x] Phase 7: UI integration verification (real values rendered, 39 tests passing)
 [x] Phase 8: Final evaluation report and paper correction (IMPLEMENTATION_REPORT.md, ieee_text.txt updated)
+[x] Phase 9: Detection engine accuracy & efficiency overhaul (TFLite 2.16.1 op compatibility, dynamic modal normalization, ThreatResultCache, 5 new Indian scam rules, 45 tests passing)

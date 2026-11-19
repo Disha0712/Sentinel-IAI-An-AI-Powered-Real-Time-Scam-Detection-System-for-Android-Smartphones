@@ -88,10 +88,9 @@ data class ThreatResult(
 
 internal object SafeContextDetector {
 
-    /** Apps whose content should NEVER be flagged — not messaging, not social */
+    /** Apps whose content should NEVER be flagged — system tools & productivity (excluding browsers/messengers) */
     private val KNOWN_SAFE_APPS = setOf(
         "com.google.android.documentsui",
-        "com.android.chrome",
         "com.google.android.apps.docs",
         "com.google.android.apps.docs.editors.docs",
         "com.google.android.apps.docs.editors.sheets",
@@ -107,16 +106,17 @@ internal object SafeContextDetector {
     )
 
     /**
-     * Messaging apps ALWAYS go through full detection — never bypassed.
+     * Messaging and browsing apps ALWAYS go through full detection — never bypassed.
      * Even if the text looks like a document, these apps can carry scams.
      */
-    private val MESSAGING_APPS = setOf(
+    private val MESSAGING_AND_BROWSER_APPS = setOf(
         "com.whatsapp", "com.whatsapp.w4b",
         "org.telegram.messenger", "org.telegram.plus",
         "com.google.android.apps.messaging",
         "com.android.mms", "com.samsung.android.messaging",
         "com.instagram.android", "com.facebook.messenger",
-        "com.twitter.android", "com.snapchat.android"
+        "com.twitter.android", "com.snapchat.android",
+        "com.android.chrome", "org.mozilla.firefox"
     )
 
     // Pattern: 3+ lines containing structured data (dates, addresses, headers)
@@ -129,26 +129,39 @@ internal object SafeContextDetector {
      * Returns true if this input should be fast-returned as SAFE
      * without running any ML inference.
      */
-    fun shouldBypass(input: ThreatInput, dedupeCache: DedupeCache): Boolean {
-        // 1. Messaging apps always get full detection
-        if (input.sourceApp in MESSAGING_APPS) return false
+    fun shouldBypass(input: ThreatInput): Boolean {
+        // 0. Manual in-app / chat / debug scans are NEVER bypassed
+        if (input.sourceContext != "overlay") return false
 
-        // 2. Known safe non-messaging app
+        // 1. If message contains URLs or APK download prompts, NEVER bypass
+        if (input.urls.isNotEmpty() ||
+            input.text.contains("http://", ignoreCase = true) ||
+            input.text.contains("https://", ignoreCase = true) ||
+            input.text.contains("www.", ignoreCase = true) ||
+            input.text.contains(".apk", ignoreCase = true)
+        ) return false
+
+        // 2. Messaging & browser apps always get full detection
+        if (input.sourceApp in MESSAGING_AND_BROWSER_APPS) return false
+
+        // 3. Known safe non-messaging app
         if (input.sourceApp in KNOWN_SAFE_APPS) return true
 
-        // 3. Source app looks like a document reader/viewer
+        // 4. Source app looks like a document reader/viewer
         val pkg = input.sourceApp.lowercase()
         if (pkg.endsWith("reader") || pkg.endsWith("viewer") ||
             pkg.endsWith("docs") || pkg.contains("pdf") ||
             pkg.contains("office") || pkg.contains("document")
         ) return true
 
-        // 4. Text too short to classify
-        if (input.text.length < 15) return true
-
-        // 5. Dedup: same hash seen in the last 5 minutes
-        val hash = sha256(input.text)
-        if (dedupeCache.isRecent(hash)) return true
+        // 5. Text too short to classify (unless security keywords present)
+        if (input.text.length < 15) {
+            val lower = input.text.lowercase()
+            val hasSecurityTrigger = lower.contains("otp") || lower.contains("upi") ||
+                                     lower.contains("pin") || lower.contains("kyc") ||
+                                     lower.contains("sbi") || lower.contains("pan")
+            if (!hasSecurityTrigger) return true
+        }
 
         // 6. Document heuristic: 3+ structured lines (invoice, address, etc.)
         //    Only applies to non-messaging apps
@@ -169,24 +182,27 @@ internal object SafeContextDetector {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// DedupeCache — 5-minute LRU hash cache
+// ThreatResultCache — 5-minute LRU result cache (0ms for repeat scans)
 // ─────────────────────────────────────────────────────────────────────────────
 
-internal class DedupeCache(private val ttlMs: Long = 5 * 60 * 1000L) {
+internal class ThreatResultCache(private val ttlMs: Long = 5 * 60 * 1000L) {
 
-    private val entries = LinkedHashMap<String, Long>(256, 0.75f, true)
+    private val entries = LinkedHashMap<String, Pair<Long, ThreatResult>>(256, 0.75f, true)
     private val maxSize = 1000
 
     @Synchronized
-    fun isRecent(hash: String): Boolean {
-        val now = System.currentTimeMillis()
-        val ts  = entries[hash] ?: return false
-        return (now - ts) < ttlMs
+    fun get(hash: String): ThreatResult? {
+        val entry = entries[hash] ?: return null
+        if (System.currentTimeMillis() - entry.first < ttlMs) {
+            return entry.second
+        }
+        entries.remove(hash)
+        return null
     }
 
     @Synchronized
-    fun record(hash: String) {
-        entries[hash] = System.currentTimeMillis()
+    fun put(hash: String, result: ThreatResult) {
+        entries[hash] = Pair(System.currentTimeMillis(), result)
         if (entries.size > maxSize) {
             val oldest = entries.keys.iterator().next()
             entries.remove(oldest)
@@ -218,7 +234,7 @@ internal object StructuralRuleEngine {
     )
 
     /**
-     * Runs all 8 structural rules.  Returns a list of matched rules and
+     * Runs all 13 structural rules. Returns a list of matched rules and
      * a normalized score in [0, 1] (the max score of any matching rule).
      */
     fun evaluate(text: String, preExtractedUrls: List<String> = emptyList()): Pair<Float, List<RuleMatch>> {
@@ -233,6 +249,11 @@ internal object StructuralRuleEngine {
         checkPhishingLink(lower, text, preExtractedUrls)?.let { matched += it }
         checkLoanScam(lower)?.let { matched += it }
         checkQrScam(lower)?.let { matched += it }
+        checkUtilityScam(lower, text)?.let { matched += it }
+        checkDigitalArrest(lower)?.let { matched += it }
+        checkMaliciousApk(lower)?.let { matched += it }
+        checkTrafficChallan(lower)?.let { matched += it }
+        checkSimScam(lower)?.let { matched += it }
 
         val score = matched.maxOfOrNull { it.score } ?: 0f
         return Pair(score, matched)
@@ -447,6 +468,90 @@ internal object StructuralRuleEngine {
         }
     }
 
+    // ── Rule 9: UTILITY_SCAM (0.88–0.92) ───────────────────────────────────
+    private fun checkUtilityScam(lower: String, original: String): RuleMatch? {
+        val hasUtility = anyOf(lower,
+            "electricity", "power", "bijli", "electric", "discom", "power supply",
+            "bescom", "tneb", "mseb", "jvnl", "uppcl", "dhbvn", "cesc", "wbsetcl",
+            "bill amount", "electricity bill", "water bill", "gas bill")
+        val hasDisconnection = anyOf(lower,
+            "disconnect", "disconnected", "cutoff", "cut off", "kat di jayegi",
+            "kat diya jayega", "band ho jayega", "light cut", "suspend", "tonight at")
+        val isLegitBill = anyOf(lower,
+            "bill generated", "paid successfully", "payment received", "receipt no",
+            "transaction successful", "thank you for payment")
+        if (isLegitBill && !hasDisconnection) return null
+
+        val hasContactPrompt = anyOf(lower, "officer", "helpline", "contact", "call", "immediately") ||
+                Regex("""\b[6-9]\d{9}\b""").containsMatchIn(original)
+
+        return if (hasUtility && hasDisconnection && hasContactPrompt) {
+            RuleMatch("UTILITY_SCAM", 0.92f,
+                "Electricity/utility bill disconnection threat with contact prompt — classic utility fraud")
+        } else null
+    }
+
+    // ── Rule 10: DIGITAL_ARREST (0.92–0.95) ─────────────────────────────────
+    private fun checkDigitalArrest(lower: String): RuleMatch? {
+        val hasAuthority = anyOf(lower,
+            "cbi", "police", "cyber crime", "cyber cell", "crime branch", "ed",
+            "enforcement directorate", "narcotics", "customs", "supreme court",
+            "high court", "rbi investigation", "interpol", "customs officer")
+        val hasThreat = anyOf(lower,
+            "arrest", "warrant", "fir", "case registered", "illegal", "drugs",
+            "passport seized", "contraband", "money laundering", "digital arrest",
+            "frozen", "court summons", "penal code", "non-bailable")
+        val hasAction = anyOf(lower,
+            "call", "contact", "whatsapp", "skype", "appear", "immediate", "officer",
+            "verify", "clearance")
+        return if (hasAuthority && hasThreat && hasAction) {
+            RuleMatch("DIGITAL_ARREST", 0.95f,
+                "Fake law enforcement/arrest warrant or illegal parcel claim — digital arrest extortion")
+        } else null
+    }
+
+    // ── Rule 11: MALICIOUS_APK (0.90–0.94) ──────────────────────────────────
+    private fun checkMaliciousApk(lower: String): RuleMatch? {
+        val hasApk = lower.contains(".apk") || lower.contains("download apk") ||
+                lower.contains("install apk") || lower.contains("apk file")
+        val hasContext = anyOf(lower,
+            "update", "kyc", "reward", "challan", "yono", "bank", "refund", "card",
+            "pm kisan", "bill", "urgent", "install", "download", "link")
+        return if (hasApk && hasContext) {
+            RuleMatch("MALICIOUS_APK", 0.93f,
+                "Prompts to download/install an APK file from message — high-risk Android malware vector")
+        } else null
+    }
+
+    // ── Rule 12: TRAFFIC_CHALLAN (0.85–0.90) ────────────────────────────────
+    private fun checkTrafficChallan(lower: String): RuleMatch? {
+        val hasChallan = anyOf(lower,
+            "challan", "traffic violation", "e-challan", "echallan", "traffic police",
+            "vehicle fine", "traffic fine")
+        val hasDemand = anyOf(lower,
+            "pending", "pay now", "court", "summons", "disposal", "immediate",
+            "click to pay", "view challan", "within 24")
+        val isOfficialParivahan = lower.contains("echallan.parivahan.gov.in")
+        return if (hasChallan && hasDemand && !isOfficialParivahan) {
+            RuleMatch("TRAFFIC_CHALLAN", 0.88f,
+                "Traffic e-challan payment notice from untrusted source — verify on official Parivahan portal")
+        } else null
+    }
+
+    // ── Rule 13: SIM_SCAM (0.86–0.90) ───────────────────────────────────────
+    private fun checkSimScam(lower: String): RuleMatch? {
+        val hasSim = anyOf(lower,
+            "sim card", "esim", "e-sim", "5g upgrade", "sim block", "sim deactivate",
+            "sim verification", "jio sim", "airtel sim", "vi sim")
+        val hasThreat = anyOf(lower,
+            "block", "deactivate", "suspend", "expire", "24 hour", "immediately",
+            "call", "send sms", "update")
+        return if (hasSim && hasThreat) {
+            RuleMatch("SIM_SCAM", 0.88f,
+                "SIM card deactivation or 5G upgrade threat — telcos never ask to call unknown numbers")
+        } else null
+    }
+
     // ── URL helpers ───────────────────────────────────────────────────────────
 
     private fun extractUrls(text: String): List<String> {
@@ -482,19 +587,24 @@ internal object BehavioralSignalAnalyzer {
         "within 48 hours", "turant", "abhi", "jaldi", "fauran",
         "time running out", "action required", "mandatory", "compulsory",
         "your account will be", "will be closed", "will be blocked",
-        "will be suspended", "will be deactivated", "legal action"
+        "will be suspended", "will be deactivated", "legal action",
+        "tonight at", "cutoff time", "power cut", "kat di jayegi", "immediately contact"
     )
     private val IMPERSONATION_PHRASES = listOf(
         "dear customer", "dear user", "dear sir", "dear member",
         "this is from", "we are from", "reserve bank", "rbi",
         "income tax", "government of india", "police", "cyber cell",
         "customer care", "helpdesk", "support team", "security team",
-        "your bank", "state bank", "hdfc", "icici", "axis bank"
+        "your bank", "state bank", "hdfc", "icici", "axis bank",
+        "electricity office", "electricity board", "traffic police",
+        "customs department", "cbi officer", "sbi yono", "yono sbi"
     )
     private val FEAR_PHRASES = listOf(
         "legal action", "police complaint", "fir", "arrest",
         "court notice", "penalty", "fine", "warrant",
-        "complaint filed", "case registered"
+        "complaint filed", "case registered", "digital arrest",
+        "drugs seized", "customs seized", "court summons",
+        "power disconnection", "sim blocked", "non-bailable"
     )
 
     fun compute(text: String): Float {
@@ -659,15 +769,14 @@ object UnifiedThreatEngine {
     private const val THRESHOLD_WARNING = 0.30f
 
     // ── Structural override: if a high-confidence rule fires, guarantee ─────
-    // at minimum WARNING level. This prevents the ML model from drowning
-    // out reliable hand-crafted rules (e.g., OTP_THEFT at 0.95 should
-    // ALWAYS alert, even if the ML model scores 0.1).
-    private const val STRUCTURAL_OVERRIDE_THRESHOLD = 0.80f  // Rule score to trigger override
-    private const val STRUCTURAL_OVERRIDE_FLOOR     = 0.55f  // Minimum final score when override active
+    // at minimum WARNING/DANGER level. This prevents the ML model from drowning
+    // out reliable hand-crafted rules (e.g., OTP_THEFT at 0.95, DIGITAL_ARREST at 0.95).
+    private const val STRUCTURAL_OVERRIDE_THRESHOLD = 0.75f  // Rule score to trigger override
+    private const val STRUCTURAL_OVERRIDE_FLOOR     = 0.60f  // Minimum final score when override active
 
     @Volatile private var tokenizer: WordPieceTokenizer? = null
     private val lock = Any()
-    private val dedupeCache = DedupeCache(ttlMs = 5 * 60 * 1000L)
+    private val resultCache = ThreatResultCache(ttlMs = 5 * 60 * 1000L)
 
     /**
      * Initialize the engine. Safe to call multiple times — idempotent.
@@ -678,8 +787,12 @@ object UnifiedThreatEngine {
         synchronized(lock) {
             if (tokenizer != null) return
             tokenizer = WordPieceTokenizer(context.applicationContext)
-            TFLiteInferenceEngine.init(context.applicationContext)
-            Log.i(TAG, "✅ UnifiedThreatEngine initialised")
+            try {
+                TFLiteInferenceEngine.init(context.applicationContext)
+            } catch (e: Exception) {
+                Log.e(TAG, "⚠️ TFLite init failed in UnifiedThreatEngine — rule-only mode: ${e.message}")
+            }
+            Log.i(TAG, "✅ UnifiedThreatEngine initialised (mlAvailable=${TFLiteInferenceEngine.modelAvailable})")
         }
     }
 
@@ -699,10 +812,18 @@ object UnifiedThreatEngine {
 
         val textHash = sha256(input.text)
 
+        // ── Fast path: Cache hit for repeat scans (0ms O(1) latency) ─────────
+        if (input.sourceContext == "overlay") {
+            resultCache.get(textHash)?.let { cached ->
+                Log.d(TAG, "⚡ Cache HIT [${input.sourceApp}] hash=${textHash.take(8)} level=${cached.level}")
+                return cached
+            }
+        }
+
         // ── Fast path: safe context bypass (no ML needed) ────────────────────
-        if (SafeContextDetector.shouldBypass(input, dedupeCache)) {
+        if (SafeContextDetector.shouldBypass(input)) {
             Log.d(TAG, "⚡ BYPASS [${input.sourceApp}] len=${input.text.length} hash=${textHash.take(8)}")
-            return ThreatResult(
+            val safeResult = ThreatResult(
                 level           = ThreatLevel.SAFE,
                 finalScore      = 0f,
                 mlScore         = 0f,
@@ -713,15 +834,14 @@ object UnifiedThreatEngine {
                 processingTimeMs = System.currentTimeMillis() - startMs,
                 textHash        = textHash
             )
+            resultCache.put(textHash, safeResult)
+            return safeResult
         }
-
-        // ── Record in dedup cache before running (prevents re-entry) ──────────
-        dedupeCache.record(textHash)
 
         // ── Signal 1: ML model ────────────────────────────────────────────────
         val tokenized = tok.tokenize(input.text)
         val mlResult  = TFLiteInferenceEngine.runInference(tokenized.inputIds, tokenized.attentionMask)
-        val mlScore   = mlResult.scamProbability
+        val mlScore   = mlResult?.scamProbability ?: 0f
 
         // ── Signal 2: URL analysis — canonical engine when flag ON ────────────
         val urlIntelResult: UrlIntelResult?
@@ -743,30 +863,42 @@ object UnifiedThreatEngine {
         // ── Signal 4: Structural co-occurrence rules ───────────────────────────
         val (structuralScore, matchedRules) = StructuralRuleEngine.evaluate(input.text, input.urls)
 
-        // ── Weighted ensemble fusion ───────────────────────────────────────────
+        // ── Dynamic weighted ensemble fusion ─────────────────────────────────
+        val hasUrl = input.urls.isNotEmpty() || urlScore > 0f
+        val mlAvailable = TFLiteInferenceEngine.modelAvailable && mlResult != null
+
+        // Dynamically compute ensemble weights based on available modalities
+        // Guarantees sum of weights is 1.00 so absent signals never drag score to zero
+        val (wMl, wUrl, wBeh, wStr) = when {
+            mlAvailable && hasUrl  -> listOf(0.45f, 0.20f, 0.15f, 0.20f)
+            mlAvailable && !hasUrl -> listOf(0.55f, 0.00f, 0.20f, 0.25f)
+            !mlAvailable && hasUrl -> listOf(0.00f, 0.35f, 0.25f, 0.40f)
+            else                   -> listOf(0.00f, 0.00f, 0.30f, 0.70f)
+        }
+
         var rawScore = (
-            WEIGHT_ML         * mlScore         +
-            WEIGHT_URL        * urlScore         +
-            WEIGHT_BEHAVIOR   * behaviorScore    +
-            WEIGHT_STRUCTURAL * structuralScore
+            wMl  * mlScore         +
+            wUrl * urlScore        +
+            wBeh * behaviorScore   +
+            wStr * structuralScore
         ).coerceIn(0f, 1f)
 
         // ── Structural override: high-confidence rules guarantee min score ───
-        // If a structural rule scored >= 0.80 (e.g., OTP_THEFT at 0.95),
-        // ensure the final score is at least STRUCTURAL_OVERRIDE_FLOOR.
-        // This prevents the ML model from drowning out reliable hand-crafted
-        // rules for OTP, UPI, phishing, KYC, and QR scam patterns.
+        // If a structural rule scored >= 0.75 (e.g., OTP_THEFT at 0.95, UTILITY_SCAM at 0.92,
+        // DIGITAL_ARREST at 0.95), ensure the final score is at least STRUCTURAL_OVERRIDE_FLOOR.
         if (structuralScore >= STRUCTURAL_OVERRIDE_THRESHOLD && rawScore < STRUCTURAL_OVERRIDE_FLOOR) {
             Log.d(TAG, "⚡ Structural override: str=${structuralScore} -> floor=$STRUCTURAL_OVERRIDE_FLOOR")
-            rawScore = maxOf(rawScore, STRUCTURAL_OVERRIDE_FLOOR + (structuralScore - STRUCTURAL_OVERRIDE_THRESHOLD) * 0.3f)
+            rawScore = maxOf(rawScore, STRUCTURAL_OVERRIDE_FLOOR + (structuralScore - STRUCTURAL_OVERRIDE_THRESHOLD) * 0.4f)
                 .coerceAtMost(1f)
         }
 
         // ── Multi-signal convergence bonus ───────────────────────────────────
         // When multiple independent signals agree, confidence should be higher
         val activeSignals = listOf(
-            mlScore >= 0.3f, urlScore >= 0.3f,
-            behaviorScore >= 0.3f, structuralScore >= 0.5f
+            (mlAvailable && mlScore >= 0.3f),
+            (hasUrl && urlScore >= 0.3f),
+            behaviorScore >= 0.3f,
+            structuralScore >= 0.5f
         ).count { it }
         if (activeSignals >= 3) {
             rawScore = (rawScore + 0.10f).coerceAtMost(1f)
@@ -791,7 +923,7 @@ object UnifiedThreatEngine {
             "beh=${"%.3f".format(behaviorScore)} str=${"%.3f".format(structuralScore)} " +
             "final=${"%.3f".format(rawScore)} level=$level ${elapsed}ms")
 
-        return ThreatResult(
+        val threatResult = ThreatResult(
             level            = level,
             finalScore       = rawScore,
             mlScore          = mlScore,
@@ -803,6 +935,8 @@ object UnifiedThreatEngine {
             textHash         = textHash,
             urlIntelResult   = urlIntelResult,
         )
+        resultCache.put(textHash, threatResult)
+        return threatResult
     }
 
     /**

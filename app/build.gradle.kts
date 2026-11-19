@@ -105,7 +105,7 @@ dependencies {
     implementation(libs.security.crypto)
 
     // TensorFlow Lite (AI Models)
-    implementation("org.tensorflow:tensorflow-lite:2.14.0")
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")
     implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
 
     // Testing

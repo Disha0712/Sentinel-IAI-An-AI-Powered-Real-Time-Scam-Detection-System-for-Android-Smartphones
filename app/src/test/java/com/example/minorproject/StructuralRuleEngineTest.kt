@@ -147,5 +147,59 @@ class StructuralRuleEngineTest {
             matches.any { it.ruleName == "UPI_FRAUD" })
         assertTrue(score >= 0.90f)
     }
+
+    @Test
+    fun testElectricityBillDisconnectionScam() {
+        val text = "Dear customer your electricity power will be disconnected tonight at 9:30 PM from electricity office because your previous month bill was not updated. Please immediately contact our electricity officer 9876543210."
+        val (score, matches) = StructuralRuleEngine.evaluate(text)
+        assertTrue("Electricity bill disconnection threat must trigger UTILITY_SCAM",
+            matches.any { it.ruleName == "UTILITY_SCAM" })
+        assertTrue(score >= 0.90f)
+    }
+
+    @Test
+    fun testLegitimateElectricityBill() {
+        val text = "Bill generated of Rs 850 for electricity consumer 10029482. Due date 25-Nov-2026. Paid successfully receipt no 49102."
+        val (score, matches) = StructuralRuleEngine.evaluate(text)
+        assertFalse("Legitimate electricity bill receipt must not trigger UTILITY_SCAM",
+            matches.any { it.ruleName == "UTILITY_SCAM" })
+        assertEquals(0f, score, 0.001f)
+    }
+
+    @Test
+    fun testDigitalArrestPoliceContrabandScam() {
+        val text = "Your parcel from FedEx has been seized by customs and narcotics bureau containing illegal drugs. CBI police officer has issued an arrest warrant. Immediately appear on Skype video or call 9876543210."
+        val (score, matches) = StructuralRuleEngine.evaluate(text)
+        assertTrue("Police arrest warrant + narcotics parcel must trigger DIGITAL_ARREST",
+            matches.any { it.ruleName == "DIGITAL_ARREST" })
+        assertTrue(score >= 0.90f)
+    }
+
+    @Test
+    fun testMaliciousApkSideloadingScam() {
+        val text = "Dear SBI customer, your YONO account is locked. Download and install sbi_update.apk from http://sbi-support.xyz/app to unblock."
+        val (score, matches) = StructuralRuleEngine.evaluate(text)
+        assertTrue("APK download prompt must trigger MALICIOUS_APK",
+            matches.any { it.ruleName == "MALICIOUS_APK" })
+        assertTrue(score >= 0.90f)
+    }
+
+    @Test
+    fun testTrafficChallanScam() {
+        val text = "Traffic police notice: Your vehicle has 2 pending traffic violations with challan of Rs 1500. Pay immediately before court summons: http://echallan-pay.top"
+        val (score, matches) = StructuralRuleEngine.evaluate(text)
+        assertTrue("Traffic violation fine with untrusted link must trigger TRAFFIC_CHALLAN",
+            matches.any { it.ruleName == "TRAFFIC_CHALLAN" })
+        assertTrue(score >= 0.85f)
+    }
+
+    @Test
+    fun testSimCardDeactivationScam() {
+        val text = "Your 4G SIM card will be deactivated and blocked within 24 hours. Immediately call customer support 9876543210 to upgrade to 5G."
+        val (score, matches) = StructuralRuleEngine.evaluate(text)
+        assertTrue("SIM deactivation threat must trigger SIM_SCAM",
+            matches.any { it.ruleName == "SIM_SCAM" })
+        assertTrue(score >= 0.85f)
+    }
 }
 

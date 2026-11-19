@@ -85,10 +85,10 @@ class ChatViewModel : ViewModel() {
 
                     val category = when {
                         threatResult.triggeredRules.any { it.contains("OTP") } -> AlertCategory.OTP_SCAM
-                        threatResult.triggeredRules.any { it.contains("UPI") } -> AlertCategory.UPI_FRAUD
-                        threatResult.triggeredRules.any { it.contains("URL") || it.contains("LINK") || it.contains("PHISH") } -> AlertCategory.PHISHING_LINK
-                        threatResult.triggeredRules.any { it.contains("BANK") || it.contains("KYC") } -> AlertCategory.FAKE_BANK_ALERT
-                        threatResult.triggeredRules.any { it.contains("URGENCY") || it.contains("REWARD") } -> AlertCategory.SOCIAL_ENGINEERING
+                        threatResult.triggeredRules.any { it.contains("UPI") || it.contains("QR") } -> AlertCategory.UPI_FRAUD
+                        threatResult.triggeredRules.any { it.contains("URL") || it.contains("LINK") || it.contains("PHISH") || it.contains("APK") } -> AlertCategory.PHISHING_LINK
+                        threatResult.triggeredRules.any { it.contains("BANK") || it.contains("KYC") || it.contains("LOAN") || it.contains("CHALLAN") || it.contains("SIM") } -> AlertCategory.FAKE_BANK_ALERT
+                        threatResult.triggeredRules.any { it.contains("URGENCY") || it.contains("REWARD") || it.contains("JOB") || it.contains("UTILITY") || it.contains("ARREST") } -> AlertCategory.SOCIAL_ENGINEERING
                         else -> AlertCategory.GENERAL
                     }
 

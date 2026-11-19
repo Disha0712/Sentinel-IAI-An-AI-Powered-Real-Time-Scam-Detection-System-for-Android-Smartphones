@@ -549,13 +549,15 @@ class SentinelAccessibilityService : AccessibilityService() {
         // 1) Check structural rule names first (highest confidence)
         if (rulesText.contains("OTP") || rulesText.contains("OTP_THEFT"))
             return AlertCategory.OTP_SCAM
-        if (rulesText.contains("UPI_FRAUD") || rulesText.contains("UPI"))
+        if (rulesText.contains("UPI_FRAUD") || rulesText.contains("UPI") || rulesText.contains("QR_SCAM"))
             return AlertCategory.UPI_FRAUD
-        if (rulesText.contains("PHISHING") || rulesText.contains("PHISHING_LINK"))
+        if (rulesText.contains("PHISHING") || rulesText.contains("PHISHING_LINK") || rulesText.contains("MALICIOUS_APK"))
             return AlertCategory.PHISHING_LINK
-        if (rulesText.contains("KYC_SCAM") || rulesText.contains("FAKE_BANK") || rulesText.contains("LOAN_SCAM"))
+        if (rulesText.contains("KYC_SCAM") || rulesText.contains("FAKE_BANK") || rulesText.contains("LOAN_SCAM") ||
+            rulesText.contains("TRAFFIC_CHALLAN") || rulesText.contains("SIM_SCAM"))
             return AlertCategory.FAKE_BANK_ALERT
-        if (rulesText.contains("PRIZE_FRAUD") || rulesText.contains("FAKE_JOB"))
+        if (rulesText.contains("PRIZE_FRAUD") || rulesText.contains("FAKE_JOB") ||
+            rulesText.contains("UTILITY_SCAM") || rulesText.contains("DIGITAL_ARREST"))
             return AlertCategory.SOCIAL_ENGINEERING
 
         // 2) Keyword fallback — check the actual text content

@@ -27,39 +27,49 @@ object TFLiteInferenceEngine {
     private val lock = Any()
 
     // Resolved tensor indices — set during init() by inspecting tensor names.
-    // The model's input ordering is alphabetical (attention_mask=0, input_ids=1)
-    // which does NOT match the positional order callers might assume.
     private var inputIdsIndex: Int = -1
     private var attentionMaskIndex: Int = -1
+
+    // Flag set to false when the model fails to load (e.g. unsupported op on this device).
+    // When false, runInference() returns null and the engine falls back to rule-based scoring.
+    var modelAvailable: Boolean = false
+        private set
 
     fun init(context: Context) {
         synchronized(lock) {
             if (interpreter != null) return
-            val options = Interpreter.Options().apply {
-                numThreads = 2
-                useXNNPACK = true
-            }
-            val interp = Interpreter(loadModelFile(context), options)
-            interpreter = interp
-
-            // Resolve input tensor indices by name — never rely on positional order.
-            val inputCount = interp.inputTensorCount
-            for (i in 0 until inputCount) {
-                val name = interp.getInputTensor(i).name().lowercase()
-                when {
-                    "input_id" in name -> inputIdsIndex = i
-                    "attention" in name || "attn" in name -> attentionMaskIndex = i
+            try {
+                val options = Interpreter.Options().apply {
+                    val cores = Runtime.getRuntime().availableProcessors()
+                    numThreads = if (cores >= 4) 4 else 2
+                    useXNNPACK = true
                 }
+                val interp = Interpreter(loadModelFile(context), options)
+                interpreter = interp
+
+                // Resolve input tensor indices by name — never rely on positional order.
+                val inputCount = interp.inputTensorCount
+                for (i in 0 until inputCount) {
+                    val name = interp.getInputTensor(i).name().lowercase()
+                    when {
+                        "input_id" in name -> inputIdsIndex = i
+                        "attention" in name || "attn" in name -> attentionMaskIndex = i
+                    }
+                }
+                // Fallback if name matching fails
+                if (inputIdsIndex < 0 || attentionMaskIndex < 0) {
+                    Log.w(TAG, "Could not resolve tensor indices by name; falling back to [attn=0,ids=1]")
+                    attentionMaskIndex = 0
+                    inputIdsIndex = 1
+                }
+                modelAvailable = true
+                Log.d(TAG, "✅ Model loaded. input_ids=$inputIdsIndex, attention_mask=$attentionMaskIndex")
+            } catch (e: Exception) {
+                // Model uses an op not supported by this device's TFLite runtime.
+                // Log the error and continue — the app will use rule-based detection only.
+                modelAvailable = false
+                Log.e(TAG, "⚠️ TFLite model failed to load — falling back to rule-based detection. Reason: ${e.message}")
             }
-            // Fallback if name matching fails (shouldn't happen for DistilBERT)
-            if (inputIdsIndex < 0 || attentionMaskIndex < 0) {
-                Log.w(TAG,
-                    "Could not resolve tensor indices by name; falling back to [attn=0,ids=1]")
-                attentionMaskIndex = 0
-                inputIdsIndex = 1
-            }
-            Log.d(TAG,
-                "Model loaded. Tensor indices: input_ids=$inputIdsIndex, attention_mask=$attentionMaskIndex")
         }
     }
 
@@ -72,9 +82,11 @@ object TFLiteInferenceEngine {
         )
     }
 
-    fun runInference(inputIds: IntArray, attentionMask: IntArray): InferenceResult {
+    fun runInference(inputIds: IntArray, attentionMask: IntArray): InferenceResult? {
+        // Return null when model failed to load — callers must handle null gracefully.
+        if (!modelAvailable) return null
         val interp = synchronized(lock) {
-            interpreter ?: error("TFLiteInferenceEngine not initialized")
+            interpreter ?: return null
         }
 
         // Shape: [1, 128]
